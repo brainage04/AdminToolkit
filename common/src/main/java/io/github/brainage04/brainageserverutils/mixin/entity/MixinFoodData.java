@@ -19,7 +19,7 @@ public abstract class MixinFoodData {
 
     @Inject(method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("HEAD"))
     private void tick$injected(final ServerPlayer player, final CallbackInfo ci) {
-        if (RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_HUNGER)) {
+        if (RuleChecks.isEnabledFor(player, ModGameRules.disableHunger)) {
             this.foodLevel = FoodConstants.MAX_FOOD;
             this.exhaustionLevel = 0.0F;
         }

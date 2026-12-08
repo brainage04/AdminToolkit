@@ -15,7 +15,7 @@ public abstract class MixinPlayer {
             at = @At("HEAD"),
             argsOnly = true)
     private int onEnchantmentPerformed$waiveCost(final int enchantmentCost) {
-        return RuleChecks.isEnabledFor((Player) (Object) this, ModGameRules.FREE_ENCHANTING)
+        return RuleChecks.isEnabledFor((Player) (Object) this, ModGameRules.freeEnchanting)
                 ? 0
                 : enchantmentCost;
     }

@@ -19,7 +19,7 @@ public abstract class MixinAbstractArrow {
     private void setOwner$tail(final Entity entity, final CallbackInfo ci) {
         if (entity instanceof Player player
                 && player.level() instanceof ServerLevel serverLevel
-                && serverLevel.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {
+                && serverLevel.getGameRules().get(ModGameRules.disableItemDecrement)) {
             this.pickup = AbstractArrow.Pickup.DISALLOWED;
         }
     }

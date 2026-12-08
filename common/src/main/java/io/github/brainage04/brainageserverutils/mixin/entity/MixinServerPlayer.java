@@ -2,7 +2,7 @@ package io.github.brainage04.brainageserverutils.mixin.entity;
 
 import io.github.brainage04.brainageserverutils.gamerule.ModGameRules;
 import io.github.brainage04.brainageserverutils.gamerule.RuleChecks;
-import io.github.brainage04.brainageserverutils.util.ShownAbilities;
+import io.github.brainage04.brainageserverutils.util.IShownAbilities;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /// `MixinServerCommonPacketListenerImpl`; this class tracks what the client was last told and
 /// resends when the wanted state changes (menu opened or closed, cost or rule changed).
 @Mixin(ServerPlayer.class)
-public abstract class MixinServerPlayer implements ShownAbilities {
+public abstract class MixinServerPlayer implements IShownAbilities {
     @Unique private boolean brainageserverutils$clientInstabuild;
 
     @Inject(
@@ -82,7 +82,7 @@ public abstract class MixinServerPlayer implements ShownAbilities {
         if (player.getAbilities().instabuild) {
             return true;
         }
-        if (!RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING)) {
+        if (!RuleChecks.isEnabledFor(player, ModGameRules.freeEnchanting)) {
             return false;
         }
         final AbstractContainerMenu menu = player.containerMenu;

@@ -141,10 +141,10 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
         final ServerPlayer player = player(server);
         final GameRules rules = player.level().getGameRules();
         final RuleSnapshot snapshot = RuleSnapshot.capture(rules);
-        rules.set(ModGameRules.DISABLE_DURABILITY, true, server);
-        rules.set(ModGameRules.DISABLE_ITEM_DECREMENT, true, server);
-        rules.set(ModGameRules.INSTANT_CONSUME, true, server);
-        rules.set(ModGameRules.FREE_ENCHANTING, true, server);
+        rules.set(ModGameRules.disableDurability, true, server);
+        rules.set(ModGameRules.disableItemDecrement, true, server);
+        rules.set(ModGameRules.instantConsume, true, server);
+        rules.set(ModGameRules.freeEnchanting, true, server);
 
         player.getInventory().clearContent();
         final ItemStack pickaxe = named(Items.DIAMOND_PICKAXE, 1, "Durability preserved");
@@ -219,7 +219,7 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
 
     private static void capAnvilCost(final MinecraftServer server) {
         final ServerPlayer player = player(server);
-        player.level().getGameRules().set(ModGameRules.DISABLE_TOO_EXPENSIVE, true, server);
+        player.level().getGameRules().set(ModGameRules.disableTooExpensive, true, server);
         final AnvilMenu anvil = (AnvilMenu) player.containerMenu;
         anvil.slotsChanged(anvil.getSlot(0).container);
         if (anvil.getCost() != ModGameRules.TOO_EXPENSIVE_ANVIL_COST - 1) {
@@ -298,7 +298,7 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
     private record RuleSnapshot(Map<GameRule<Boolean>, Boolean> values) {
         static RuleSnapshot capture(final GameRules rules) {
             final Map<GameRule<Boolean>, Boolean> values = new HashMap<>();
-            for (GameRule<Boolean> rule : ModGameRules.REGISTERED) {
+            for (GameRule<Boolean> rule : ModGameRules.registered) {
                 values.put(rule, rules.get(rule));
             }
             return new RuleSnapshot(values);

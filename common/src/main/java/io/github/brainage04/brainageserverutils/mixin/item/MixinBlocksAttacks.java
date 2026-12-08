@@ -26,7 +26,7 @@ public abstract class MixinBlocksAttacks {
             final ItemStack blockingWith,
             final CallbackInfo ci) {
         if (user instanceof Player player
-                && RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_ITEM_COOLDOWNS)) {
+                && RuleChecks.isEnabledFor(player, ModGameRules.disableItemCooldowns)) {
             ci.cancel();
         }
     }

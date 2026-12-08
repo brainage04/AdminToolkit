@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import io.github.brainage04.brainageserverutils.BrainageServerUtils;
 import io.github.brainage04.brainageserverutils.command.core.ModCommands;
 import io.github.brainage04.brainageserverutils.gamerule.ModGameRules;
-import io.github.brainage04.brainageserverutils.platform.LoaderPlatform;
+import io.github.brainage04.brainageserverutils.platform.ILoaderPlatform;
 import io.github.brainage04.brainageserverutils.util.CurrentServer;
 import java.nio.file.Path;
 import net.minecraft.core.registries.Registries;
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(BrainageServerUtils.MOD_ID)
-public final class BrainageServerUtilsNeoForge implements LoaderPlatform {
+public final class BrainageServerUtilsNeoForge implements ILoaderPlatform {
     private final DeferredRegister<GameRule<?>> gameRules =
             DeferredRegister.create(Registries.GAME_RULE, BrainageServerUtils.MOD_ID);
     private final IEventBus modBus;

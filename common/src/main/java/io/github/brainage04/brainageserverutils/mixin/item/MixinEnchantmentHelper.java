@@ -22,7 +22,7 @@ public abstract class MixinEnchantmentHelper {
             final ItemStack projectileStack,
             final int baseAmmoUse,
             final CallbackInfoReturnable<Integer> cir) {
-        if (level.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {
+        if (level.getGameRules().get(ModGameRules.disableItemDecrement)) {
             cir.setReturnValue(0);
         }
     }
@@ -40,7 +40,7 @@ public abstract class MixinEnchantmentHelper {
             final ItemStack stack,
             final int baseDamage,
             final CallbackInfoReturnable<Integer> cir) {
-        if (level.getGameRules().get(ModGameRules.DISABLE_DURABILITY)) {
+        if (level.getGameRules().get(ModGameRules.disableDurability)) {
             cir.setReturnValue(0);
         }
     }

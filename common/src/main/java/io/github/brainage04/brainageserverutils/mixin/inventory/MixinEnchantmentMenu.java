@@ -22,6 +22,6 @@ public abstract class MixinEnchantmentMenu {
                             ordinal = 1))
     private boolean clickMenuButton$waiveLevelRequirement(final Player player) {
         return player.hasInfiniteMaterials()
-                || RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING);
+                || RuleChecks.isEnabledFor(player, ModGameRules.freeEnchanting);
     }
 }

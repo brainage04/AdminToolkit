@@ -30,7 +30,7 @@ public abstract class MixinItemStack {
         }
 
         if (!(entity.level() instanceof ServerLevel level)
-                || !level.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {
+                || !level.getGameRules().get(ModGameRules.disableItemDecrement)) {
             return;
         }
 

@@ -22,7 +22,7 @@ public class MixinItemUtils {
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
     private static boolean createFilledResult$injected(final Player player) {
         if (!(player.level() instanceof ServerLevel level)
-                || !level.getGameRules().get(ModGameRules.DISABLE_BUCKET_DECREMENT)) {
+                || !level.getGameRules().get(ModGameRules.disableBucketDecrement)) {
             return player.hasInfiniteMaterials();
         }
 

@@ -14,7 +14,7 @@ public class MixinConsumable {
     @Inject(method = "consumeTicks()I", at = @At("HEAD"), cancellable = true)
     private void consumeTicks$injected(final CallbackInfoReturnable<Integer> cir) {
         final MinecraftServer server = CurrentServer.get();
-        if (server != null && server.getGameRules().get(ModGameRules.INSTANT_CONSUME)) {
+        if (server != null && server.getGameRules().get(ModGameRules.instantConsume)) {
             cir.setReturnValue(1);
         }
     }

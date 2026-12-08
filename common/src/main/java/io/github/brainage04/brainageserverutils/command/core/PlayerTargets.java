@@ -17,13 +17,13 @@ public final class PlayerTargets {
     private PlayerTargets() {}
 
     @FunctionalInterface
-    public interface Action {
+    public interface IAction {
         int run(CommandSourceStack source, Collection<ServerPlayer> targets)
                 throws CommandSyntaxException;
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> command(
-            final String name, final Action action) {
+            final String name, final IAction action) {
         return Commands.literal(name)
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> action.run(context.getSource(), self(context)))

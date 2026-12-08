@@ -21,13 +21,13 @@ public final class SetupGamerulesCommand {
                     GameRules.DROWNING_DAMAGE,
                     GameRules.FREEZE_DAMAGE);
 
-    private enum Preset {
+    private enum EnumPreset {
         SURVIVAL(false),
         SANDBOX(true);
 
         private final boolean sandbox;
 
-        Preset(final boolean sandbox) {
+        EnumPreset(final boolean sandbox) {
             this.sandbox = sandbox;
         }
 
@@ -42,7 +42,7 @@ public final class SetupGamerulesCommand {
         final LiteralArgumentBuilder<CommandSourceStack> root =
                 Commands.literal("setupgamerules")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
-        for (Preset preset : Preset.values()) {
+        for (EnumPreset preset : EnumPreset.values()) {
             root.then(
                     Commands.literal(preset.commandName())
                             .executes(context -> execute(context.getSource(), preset)));
@@ -50,7 +50,7 @@ public final class SetupGamerulesCommand {
         dispatcher.register(root);
     }
 
-    private static int execute(final CommandSourceStack source, final Preset preset) {
+    private static int execute(final CommandSourceStack source, final EnumPreset preset) {
         final MinecraftServer server = source.getServer();
         final GameRules rules = server.getGameRules();
         rules.set(GameRules.MOB_GRIEFING, false, server);
@@ -62,7 +62,7 @@ public final class SetupGamerulesCommand {
         for (GameRule<Boolean> rule : ENVIRONMENTAL_DAMAGE) {
             rules.set(rule, !preset.sandbox, server);
         }
-        for (GameRule<Boolean> rule : ModGameRules.REGISTERED) {
+        for (GameRule<Boolean> rule : ModGameRules.registered) {
             rules.set(rule, preset.sandbox, server);
         }
         source.sendSuccess(

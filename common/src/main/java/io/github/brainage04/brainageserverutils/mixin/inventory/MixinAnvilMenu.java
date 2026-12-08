@@ -37,7 +37,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
             cancellable = true)
     private void mayPickup$waiveLevelRequirement(
             final Player player, final boolean hasItem, final CallbackInfoReturnable<Boolean> cir) {
-        if (RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING)) {
+        if (RuleChecks.isEnabledFor(player, ModGameRules.freeEnchanting)) {
             cir.setReturnValue(this.cost.get() > 0);
         }
     }
@@ -51,7 +51,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;giveExperienceLevels(I)V"))
     private void onTake$waiveCost(final Player player, final int levels) {
-        if (!RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING)) {
+        if (!RuleChecks.isEnabledFor(player, ModGameRules.freeEnchanting)) {
             player.giveExperienceLevels(levels);
         }
     }
@@ -72,7 +72,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
     private boolean createResult$capCost(final Player player) {
         if (this.cost.get() >= ModGameRules.TOO_EXPENSIVE_ANVIL_COST
                 && this.inputSlots.getItem(0).getCount() == 1
-                && RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_TOO_EXPENSIVE)) {
+                && RuleChecks.isEnabledFor(player, ModGameRules.disableTooExpensive)) {
             this.cost.set(ModGameRules.TOO_EXPENSIVE_ANVIL_COST - 1);
             return true;
         }

@@ -1,6 +1,6 @@
 package io.github.brainage04.brainageserverutils.mixin.network;
 
-import io.github.brainage04.brainageserverutils.util.ShownAbilities;
+import io.github.brainage04.brainageserverutils.util.IShownAbilities;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
@@ -22,7 +22,7 @@ public abstract class MixinServerCommonPacketListenerImpl {
     private Packet<?> send$showAbilities(final Packet<?> packet) {
         if (packet instanceof ClientboundPlayerAbilitiesPacket abilities
                 && (Object) this instanceof ServerGamePacketListenerImpl game) {
-            return ((ShownAbilities) game.player).brainageserverutils$showAbilities(abilities);
+            return ((IShownAbilities) game.player).brainageserverutils$showAbilities(abilities);
         }
         return packet;
     }

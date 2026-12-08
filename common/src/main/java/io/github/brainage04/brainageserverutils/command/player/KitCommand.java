@@ -26,7 +26,9 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 public final class KitCommand {
-    private enum Kit {
+    private static final int FIREWORK_FLIGHT_DURATION = 3;
+
+    private enum EnumKit {
         NETHERITE(
                 () ->
                         stacks(
@@ -54,7 +56,7 @@ public final class KitCommand {
 
         private final Supplier<List<ItemStack>> contents;
 
-        Kit(final Supplier<List<ItemStack>> contents) {
+        EnumKit(final Supplier<List<ItemStack>> contents) {
             this.contents = contents;
         }
 
@@ -69,7 +71,7 @@ public final class KitCommand {
         final LiteralArgumentBuilder<CommandSourceStack> root =
                 Commands.literal("kit")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
-        for (Kit kit : Kit.values()) {
+        for (EnumKit kit : EnumKit.values()) {
             root.then(
                     PlayerTargets.command(
                             kit.commandName(), (source, targets) -> execute(source, targets, kit)));
@@ -78,7 +80,9 @@ public final class KitCommand {
     }
 
     private static int execute(
-            final CommandSourceStack source, final Collection<ServerPlayer> targets, final Kit kit)
+            final CommandSourceStack source,
+            final Collection<ServerPlayer> targets,
+            final EnumKit kit)
             throws CommandSyntaxException {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
@@ -106,7 +110,7 @@ public final class KitCommand {
         final ItemStack stack =
                 new ItemStack(
                         Items.FIREWORK_ROCKET, Items.FIREWORK_ROCKET.getDefaultMaxStackSize());
-        stack.set(DataComponents.FIREWORKS, new Fireworks(3, List.of()));
+        stack.set(DataComponents.FIREWORKS, new Fireworks(FIREWORK_FLIGHT_DURATION, List.of()));
         return stack;
     }
 }

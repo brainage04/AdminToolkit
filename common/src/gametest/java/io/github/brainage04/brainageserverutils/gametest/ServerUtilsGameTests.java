@@ -5,7 +5,7 @@ import io.github.brainage04.brainagelib.gametest.GameTestPlayer;
 import io.github.brainage04.brainageserverutils.config.EnchantmentRankings;
 import io.github.brainage04.brainageserverutils.enchantment.MaxEnchantment;
 import io.github.brainage04.brainageserverutils.gamerule.ModGameRules;
-import io.github.brainage04.brainageserverutils.util.ShownAbilities;
+import io.github.brainage04.brainageserverutils.util.IShownAbilities;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -81,17 +81,17 @@ public final class ServerUtilsGameTests {
         final Consumable consumable = apples.get(DataComponents.CONSUMABLE);
         assertTrue(consumable != null, "Expected apples to have a consumable component");
         try {
-            setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, false);
+            setRule(helper, ModGameRules.disableItemDecrement, false);
             apples.consume(1, user);
             assertEquals(2, apples.getCount(), "Expected vanilla item consumption");
-            setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, true);
+            setRule(helper, ModGameRules.disableItemDecrement, true);
             apples.consume(1, user);
             assertEquals(
                     2, apples.getCount(), "Expected disabled item decrement to preserve the stack");
 
-            setRule(helper, ModGameRules.INSTANT_CONSUME, false);
+            setRule(helper, ModGameRules.instantConsume, false);
             assertTrue(consumable.consumeTicks() > 1, "Expected vanilla consumption duration");
-            setRule(helper, ModGameRules.INSTANT_CONSUME, true);
+            setRule(helper, ModGameRules.instantConsume, true);
             assertEquals(1, consumable.consumeTicks(), "Expected one-tick consumption");
         } finally {
             resetRules(helper);
@@ -110,7 +110,7 @@ public final class ServerUtilsGameTests {
         user.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
         user.setItemSlot(EquipmentSlot.CHEST, chestplate);
         try {
-            setRule(helper, ModGameRules.DISABLE_DURABILITY, true);
+            setRule(helper, ModGameRules.disableDurability, true);
             pickaxe.hurtAndBreak(5, user, EquipmentSlot.MAINHAND);
             chestplate.hurtAndBreak(5, user, EquipmentSlot.CHEST);
             assertEquals(
@@ -122,7 +122,7 @@ public final class ServerUtilsGameTests {
                     chestplate.getDamageValue(),
                     "Expected disable_durability to preserve the worn armour");
 
-            setRule(helper, ModGameRules.DISABLE_DURABILITY, false);
+            setRule(helper, ModGameRules.disableDurability, false);
             pickaxe.hurtAndBreak(5, user, EquipmentSlot.MAINHAND);
             chestplate.hurtAndBreak(5, user, EquipmentSlot.CHEST);
             assertEquals(
@@ -145,8 +145,8 @@ public final class ServerUtilsGameTests {
         try {
             assertTrue(!player.hasInfiniteMaterials(), "Expected survival bucket consumption");
             for (boolean preserveItems : List.of(false, true)) {
-                setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, preserveItems);
-                setRule(helper, ModGameRules.DISABLE_BUCKET_DECREMENT, false);
+                setRule(helper, ModGameRules.disableItemDecrement, preserveItems);
+                setRule(helper, ModGameRules.disableBucketDecrement, false);
                 player.getInventory().clearContent();
                 ItemStack source = new ItemStack(Items.BUCKET);
                 ItemStack result =
@@ -156,7 +156,7 @@ public final class ServerUtilsGameTests {
                         result.is(Items.WATER_BUCKET) && source.isEmpty(),
                         "Expected only the bucket rule, not the item rule, to preserve a bucket");
 
-                setRule(helper, ModGameRules.DISABLE_BUCKET_DECREMENT, true);
+                setRule(helper, ModGameRules.disableBucketDecrement, true);
                 source = new ItemStack(Items.BUCKET, 2);
                 result =
                         ItemUtils.createFilledResult(
@@ -186,13 +186,13 @@ public final class ServerUtilsGameTests {
             player.getInventory().clearContent();
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 3));
-            setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, true);
+            setRule(helper, ModGameRules.disableItemDecrement, true);
             final Arrow preserved = shootArrow(helper, player);
             assertEquals(
                     3,
                     player.getOffhandItem().getCount(),
                     "Expected firing not to consume ammunition");
-            setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, false);
+            setRule(helper, ModGameRules.disableItemDecrement, false);
             preserved.setNoPhysics(true);
             preserved.playerTouch(player);
             assertTrue(
@@ -402,13 +402,13 @@ public final class ServerUtilsGameTests {
         final ServerPlayer player = survivalPlayer(helper);
         try {
             player.getFoodData().setFoodLevel(3);
-            setRule(helper, ModGameRules.DISABLE_HUNGER, false);
+            setRule(helper, ModGameRules.disableHunger, false);
             player.getFoodData().tick(player);
             assertEquals(
                     3,
                     player.getFoodData().getFoodLevel(),
                     "Expected hunger to stay low without the rule");
-            setRule(helper, ModGameRules.DISABLE_HUNGER, true);
+            setRule(helper, ModGameRules.disableHunger, true);
             player.getFoodData().setSaturation(5.0F);
             player.getFoodData().addExhaustion(10.0F);
             player.getFoodData().tick(player);
@@ -421,7 +421,7 @@ public final class ServerUtilsGameTests {
                     "Expected hunger disabling to preserve saturation");
 
             final ItemStack pearl = new ItemStack(Items.ENDER_PEARL);
-            setRule(helper, ModGameRules.DISABLE_ITEM_COOLDOWNS, true);
+            setRule(helper, ModGameRules.disableItemCooldowns, true);
             player.getCooldowns().addCooldown(pearl, 20);
             assertTrue(
                     !player.getCooldowns().isOnCooldown(pearl),
@@ -435,7 +435,7 @@ public final class ServerUtilsGameTests {
                     !player.getCooldowns().isOnCooldown(shield),
                     "Expected shields not to be disabled");
 
-            setRule(helper, ModGameRules.DISABLE_ITEM_COOLDOWNS, false);
+            setRule(helper, ModGameRules.disableItemCooldowns, false);
             player.getCooldowns().addCooldown(pearl, 20);
             assertTrue(
                     player.getCooldowns().isOnCooldown(pearl),
@@ -468,7 +468,7 @@ public final class ServerUtilsGameTests {
             assertTrue(
                     !table.clickMenuButton(player, 0),
                     "Expected the level requirement without free_enchanting");
-            setRule(helper, ModGameRules.FREE_ENCHANTING, true);
+            setRule(helper, ModGameRules.freeEnchanting, true);
             assertTrue(
                     table.clickMenuButton(player, 0),
                     "Expected free_enchanting to waive the level requirement");
@@ -493,7 +493,7 @@ public final class ServerUtilsGameTests {
             assertTrue(
                     anvil.getSlot(2).getItem().isEmpty(),
                     "Expected vanilla Too Expensive without the rule");
-            setRule(helper, ModGameRules.DISABLE_TOO_EXPENSIVE, true);
+            setRule(helper, ModGameRules.disableTooExpensive, true);
             anvil.createResult();
             assertTrue(
                     !anvil.getSlot(2).getItem().isEmpty(),
@@ -501,11 +501,11 @@ public final class ServerUtilsGameTests {
             assertEquals(39, anvil.getCost(), "Expected the cost to be capped at 39 levels");
 
             player.setExperienceLevels(0);
-            setRule(helper, ModGameRules.FREE_ENCHANTING, false);
+            setRule(helper, ModGameRules.freeEnchanting, false);
             assertTrue(
                     !anvil.getSlot(2).mayPickup(player),
                     "Expected the anvil to require levels without free_enchanting");
-            setRule(helper, ModGameRules.FREE_ENCHANTING, true);
+            setRule(helper, ModGameRules.freeEnchanting, true);
             assertTrue(
                     anvil.getSlot(2).mayPickup(player),
                     "Expected free_enchanting to waive the anvil level requirement");
@@ -630,7 +630,7 @@ public final class ServerUtilsGameTests {
 
             run(server, source, "setupgamerules sandbox");
             assertTrue(
-                    ModGameRules.REGISTERED.stream()
+                    ModGameRules.registered.stream()
                             .allMatch(rule -> server.getGameRules().get(rule)),
                     "Expected the sandbox preset to enable every mod rule");
             assertTrue(
@@ -655,7 +655,7 @@ public final class ServerUtilsGameTests {
                     "Expected the common vanilla preset settings");
             run(server, source, "setupgamerules survival");
             assertTrue(
-                    ModGameRules.REGISTERED.stream()
+                    ModGameRules.registered.stream()
                             .noneMatch(rule -> server.getGameRules().get(rule)),
                     "Expected the survival preset to disable every mod rule");
             assertTrue(
@@ -686,7 +686,7 @@ public final class ServerUtilsGameTests {
             run(server, source, "fly");
             assertTrue(mayFly(player), "Expected /fly to toggle survival flight on");
             player.getAbilities().flying = true;
-            setRule(helper, ModGameRules.FREE_ENCHANTING, true);
+            setRule(helper, ModGameRules.freeEnchanting, true);
             player.openMenu(
                     new SimpleMenuProvider(
                             (id, inventory, menuPlayer) -> new EnchantmentMenu(id, inventory),
@@ -698,11 +698,11 @@ public final class ServerUtilsGameTests {
                             && shown.isFlying()
                             && !player.getAbilities().instabuild,
                     "Expected the menu override to preserve flight without granting server-side infinite materials");
-            setRule(helper, ModGameRules.FREE_ENCHANTING, false);
+            setRule(helper, ModGameRules.freeEnchanting, false);
             assertTrue(
                     !shownAbilities(player).canInstabuild(),
                     "Expected disabling the rule to drop the menu override");
-            setRule(helper, ModGameRules.FREE_ENCHANTING, true);
+            setRule(helper, ModGameRules.freeEnchanting, true);
             player.closeContainer();
             assertTrue(
                     !shownAbilities(player).canInstabuild(),
@@ -736,7 +736,7 @@ public final class ServerUtilsGameTests {
     }
 
     private static ClientboundPlayerAbilitiesPacket shownAbilities(final ServerPlayer player) {
-        return ((ShownAbilities) player)
+        return ((IShownAbilities) player)
                 .brainageserverutils$showAbilities(
                         new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
     }
@@ -1104,7 +1104,7 @@ public final class ServerUtilsGameTests {
     }
 
     private static void resetRules(final GameTestHelper helper) {
-        for (GameRule<Boolean> rule : ModGameRules.REGISTERED) {
+        for (GameRule<Boolean> rule : ModGameRules.registered) {
             setRule(helper, rule, false);
         }
         final MinecraftServer server = helper.getLevel().getServer();

@@ -3,10 +3,12 @@ package io.github.brainage04.brainageserverutils.util;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class PlayerUtils {
+    private static final int HOTBAR_SLOTS = 9;
+
     private PlayerUtils() {}
 
     public static void updateHotbar(final ServerPlayer player) {
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < HOTBAR_SLOTS; i++) {
             updateHotbarSlot(player, i);
         }
     }

@@ -25,8 +25,8 @@ public abstract class MixinItemCooldowns {
         if (!((Object) this instanceof ServerItemCooldowns)) {
             return;
         }
-        final ServerPlayer player = ((ServerItemCooldownsAccessor) this).getPlayer();
-        if (RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_ITEM_COOLDOWNS)) {
+        final ServerPlayer player = ((ServerItemCooldownsAccessorMixin) this).getPlayer();
+        if (RuleChecks.isEnabledFor(player, ModGameRules.disableItemCooldowns)) {
             player.connection.send(new ClientboundCooldownPacket(cooldownGroup, 0));
             ci.cancel();
         }

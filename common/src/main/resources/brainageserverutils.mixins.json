@@ -15,7 +15,7 @@
     "item.MixinItemCooldowns",
     "item.MixinItemStack",
     "item.MixinItemUtils",
-    "item.ServerItemCooldownsAccessor",
+    "item.ServerItemCooldownsAccessorMixin",
     "network.MixinServerCommonPacketListenerImpl"
   ],
   "injectors": {
