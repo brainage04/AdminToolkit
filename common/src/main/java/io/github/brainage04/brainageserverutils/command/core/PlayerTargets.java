@@ -22,7 +22,8 @@ public final class PlayerTargets {
                 throws CommandSyntaxException;
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> command(String name, Action action) {
+    public static LiteralArgumentBuilder<CommandSourceStack> command(
+            final String name, final Action action) {
         return Commands.literal(name)
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> action.run(context.getSource(), self(context)))
@@ -36,15 +37,17 @@ public final class PlayerTargets {
                                                                 context, ARGUMENT))));
     }
 
-    public static Collection<ServerPlayer> self(CommandContext<CommandSourceStack> context)
+    public static Collection<ServerPlayer> self(final CommandContext<CommandSourceStack> context)
             throws CommandSyntaxException {
         return List.of(context.getSource().getPlayerOrException());
     }
 
     public static void sendSuccess(
-            CommandSourceStack source, String verb, Collection<ServerPlayer> affected) {
+            final CommandSourceStack source,
+            final String verb,
+            final Collection<ServerPlayer> affected) {
         if (affected.size() == 1) {
-            ServerPlayer player = affected.iterator().next();
+            final ServerPlayer player = affected.iterator().next();
             source.sendSuccess(
                     () -> Component.literal(verb + " ").append(player.getDisplayName()), true);
         } else {

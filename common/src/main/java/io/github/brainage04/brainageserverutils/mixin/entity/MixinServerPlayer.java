@@ -33,29 +33,30 @@ public abstract class MixinServerPlayer implements ShownAbilities {
     @Inject(
             method = "initMenu(Lnet/minecraft/world/inventory/AbstractContainerMenu;)V",
             at = @At("TAIL"))
-    private void initMenu$syncShownAbilities(AbstractContainerMenu menu, CallbackInfo ci) {
+    private void initMenu$syncShownAbilities(
+            final AbstractContainerMenu menu, final CallbackInfo ci) {
         this.brainageserverutils$syncShownAbilities();
     }
 
     @Inject(method = "doCloseContainer()V", at = @At("TAIL"))
-    private void doCloseContainer$syncShownAbilities(CallbackInfo ci) {
+    private void doCloseContainer$syncShownAbilities(final CallbackInfo ci) {
         this.brainageserverutils$syncShownAbilities();
     }
 
     @Inject(method = "tick()V", at = @At("TAIL"))
-    private void tick$syncShownAbilities(CallbackInfo ci) {
+    private void tick$syncShownAbilities(final CallbackInfo ci) {
         this.brainageserverutils$syncShownAbilities();
     }
 
     @Override
     public ClientboundPlayerAbilitiesPacket brainageserverutils$showAbilities(
-            ClientboundPlayerAbilitiesPacket packet) {
-        boolean instabuild = this.brainageserverutils$shownInstabuild();
+            final ClientboundPlayerAbilitiesPacket packet) {
+        final boolean instabuild = this.brainageserverutils$shownInstabuild();
         this.brainageserverutils$clientInstabuild = instabuild;
         if (packet.canInstabuild() == instabuild) {
             return packet;
         }
-        Abilities shown = new Abilities();
+        final Abilities shown = new Abilities();
         shown.invulnerable = packet.isInvulnerable();
         shown.flying = packet.isFlying();
         shown.mayfly = packet.canFly();
@@ -67,7 +68,7 @@ public abstract class MixinServerPlayer implements ShownAbilities {
 
     @Unique
     private void brainageserverutils$syncShownAbilities() {
-        ServerPlayer player = (ServerPlayer) (Object) this;
+        final ServerPlayer player = (ServerPlayer) (Object) this;
         if (player.connection != null
                 && this.brainageserverutils$clientInstabuild
                         != this.brainageserverutils$shownInstabuild()) {
@@ -77,14 +78,14 @@ public abstract class MixinServerPlayer implements ShownAbilities {
 
     @Unique
     private boolean brainageserverutils$shownInstabuild() {
-        ServerPlayer player = (ServerPlayer) (Object) this;
+        final ServerPlayer player = (ServerPlayer) (Object) this;
         if (player.getAbilities().instabuild) {
             return true;
         }
         if (!RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING)) {
             return false;
         }
-        AbstractContainerMenu menu = player.containerMenu;
+        final AbstractContainerMenu menu = player.containerMenu;
         return menu instanceof EnchantmentMenu
                 || menu instanceof AnvilMenu anvil
                         && anvil.getCost() < ModGameRules.TOO_EXPENSIVE_ANVIL_COST;

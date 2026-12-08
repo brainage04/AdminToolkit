@@ -18,15 +18,16 @@ public final class MoreCommand {
 
     private MoreCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(PlayerTargets.command("more", MoreCommand::execute));
     }
 
-    private static int execute(CommandSourceStack source, Collection<ServerPlayer> targets)
+    private static int execute(
+            final CommandSourceStack source, final Collection<ServerPlayer> targets)
             throws CommandSyntaxException {
-        List<ServerPlayer> filled = new ArrayList<>();
+        final List<ServerPlayer> filled = new ArrayList<>();
         for (ServerPlayer player : targets) {
-            ItemStack stack = player.getMainHandItem();
+            final ItemStack stack = player.getMainHandItem();
             if (!stack.isEmpty()) {
                 stack.setCount(stack.getMaxStackSize());
                 filled.add(player);

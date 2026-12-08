@@ -35,11 +35,12 @@ public final class MaxEnchantCommand {
     private MaxEnchantCommand() {}
 
     public static void initialize(
-            CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+            final CommandDispatcher<CommandSourceStack> dispatcher,
+            final CommandBuildContext buildContext) {
         RequiredArgumentBuilder<CommandSourceStack, ?> preferences = null;
         for (int count = MAX_PREFERENCES; count >= 1; count--) {
-            int preferenceCount = count;
-            RequiredArgumentBuilder<CommandSourceStack, ?> preference =
+            final int preferenceCount = count;
+            final RequiredArgumentBuilder<CommandSourceStack, ?> preference =
                     Commands.argument(
                                     preferenceArgument(count),
                                     ResourceArgument.resource(buildContext, Registries.ENCHANTMENT))
@@ -65,13 +66,14 @@ public final class MaxEnchantCommand {
                                         .then(preferences)));
     }
 
-    private static String preferenceArgument(int index) {
+    private static String preferenceArgument(final int index) {
         return "preference" + index;
     }
 
     private static List<Holder.Reference<Enchantment>> preferences(
-            CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
-        List<Holder.Reference<Enchantment>> preferences = new ArrayList<>(count);
+            final CommandContext<CommandSourceStack> context, final int count)
+            throws CommandSyntaxException {
+        final List<Holder.Reference<Enchantment>> preferences = new ArrayList<>(count);
         for (int index = 1; index <= count; index++) {
             preferences.add(ResourceArgument.getEnchantment(context, preferenceArgument(index)));
         }
@@ -79,16 +81,16 @@ public final class MaxEnchantCommand {
     }
 
     private static int execute(
-            CommandSourceStack source,
-            Collection<ServerPlayer> targets,
-            List<Holder.Reference<Enchantment>> preferred)
+            final CommandSourceStack source,
+            final Collection<ServerPlayer> targets,
+            final List<Holder.Reference<Enchantment>> preferred)
             throws CommandSyntaxException {
-        HolderLookup.RegistryLookup<Enchantment> enchantments =
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        List<List<Identifier>> rankings = loadRankings(enchantments);
+        final List<List<Identifier>> rankings = loadRankings(enchantments);
         int enchanted = 0;
         for (ServerPlayer player : targets) {
-            ItemStack stack = player.getMainHandItem();
+            final ItemStack stack = player.getMainHandItem();
             if (stack.isEmpty()) {
                 source.sendFailure(
                         Component.empty()
@@ -96,7 +98,7 @@ public final class MaxEnchantCommand {
                                 .append(" is not holding an item"));
                 continue;
             }
-            MaxEnchantment.Result result =
+            final MaxEnchantment.Result result =
                     MaxEnchantment.apply(stack, enchantments, rankings, preferred);
             for (Holder.Reference<Enchantment> inapplicable : result.inapplicable()) {
                 source.sendFailure(
@@ -127,8 +129,9 @@ public final class MaxEnchantCommand {
     }
 
     static List<List<Identifier>> loadRankings(
-            HolderLookup.RegistryLookup<Enchantment> enchantments) throws CommandSyntaxException {
-        List<List<Identifier>> rankings;
+            final HolderLookup.RegistryLookup<Enchantment> enchantments)
+            throws CommandSyntaxException {
+        final List<List<Identifier>> rankings;
         try {
             rankings = EnchantmentRankings.load();
         } catch (EnchantmentRankings.InvalidConfigException exception) {
@@ -151,15 +154,15 @@ public final class MaxEnchantCommand {
     }
 
     private static Component describeApplied(
-            ServerPlayer player, ItemStack stack, MaxEnchantment.Result result) {
-        MutableComponent message =
+            final ServerPlayer player, final ItemStack stack, final MaxEnchantment.Result result) {
+        final MutableComponent message =
                 Component.literal("Enchanted ")
                         .append(stack.getDisplayName())
                         .append(" held by ")
                         .append(player.getDisplayName())
                         .append(": ");
         for (int index = 0; index < result.applied().size(); index++) {
-            Holder.Reference<Enchantment> enchantment = result.applied().get(index);
+            final Holder.Reference<Enchantment> enchantment = result.applied().get(index);
             if (index > 0) {
                 message.append(", ");
             }
@@ -168,7 +171,7 @@ public final class MaxEnchantCommand {
         return message;
     }
 
-    private static Component describeUndecided(MaxEnchantment.Conflict conflict) {
+    private static Component describeUndecided(final MaxEnchantment.Conflict conflict) {
         return Component.literal("No ranking decides between ")
                 .append(conflict.chosen().value().description())
                 .append(" and ")

@@ -20,11 +20,11 @@ public abstract class MixinBlocksAttacks {
             at = @At("HEAD"),
             cancellable = true)
     private void disable$injected(
-            ServerLevel level,
-            LivingEntity user,
-            float baseSeconds,
-            ItemStack blockingWith,
-            CallbackInfo ci) {
+            final ServerLevel level,
+            final LivingEntity user,
+            final float baseSeconds,
+            final ItemStack blockingWith,
+            final CallbackInfo ci) {
         if (user instanceof Player player
                 && RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_ITEM_COOLDOWNS)) {
             ci.cancel();

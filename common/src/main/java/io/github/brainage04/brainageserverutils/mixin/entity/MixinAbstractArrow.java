@@ -16,7 +16,7 @@ public abstract class MixinAbstractArrow {
     @Shadow public AbstractArrow.Pickup pickup;
 
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
-    private void onSetOwner(Entity entity, CallbackInfo ci) {
+    private void setOwner$tail(final Entity entity, final CallbackInfo ci) {
         if (entity instanceof Player player
                 && player.level() instanceof ServerLevel serverLevel
                 && serverLevel.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {

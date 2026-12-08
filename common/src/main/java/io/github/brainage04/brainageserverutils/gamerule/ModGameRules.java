@@ -21,7 +21,7 @@ public final class ModGameRules {
 
     private ModGameRules() {}
 
-    public static void initialize(Function<String, GameRule<Boolean>> registrar) {
+    public static void initialize(final Function<String, GameRule<Boolean>> registrar) {
         DISABLE_DURABILITY = registrar.apply("disable_durability");
         DISABLE_ITEM_DECREMENT = registrar.apply("disable_item_decrement");
         DISABLE_BUCKET_DECREMENT = registrar.apply("disable_bucket_decrement");

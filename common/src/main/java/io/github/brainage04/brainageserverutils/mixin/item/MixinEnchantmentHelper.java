@@ -16,12 +16,12 @@ public abstract class MixinEnchantmentHelper {
                     "processAmmoUse(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;I)I",
             at = @At("HEAD"),
             cancellable = true)
-    private static void processAmmoUse(
-            ServerLevel level,
-            ItemStack rangedWeaponStack,
-            ItemStack projectileStack,
-            int baseAmmoUse,
-            CallbackInfoReturnable<Integer> cir) {
+    private static void processAmmoUse$head(
+            final ServerLevel level,
+            final ItemStack rangedWeaponStack,
+            final ItemStack projectileStack,
+            final int baseAmmoUse,
+            final CallbackInfoReturnable<Integer> cir) {
         if (level.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {
             cir.setReturnValue(0);
         }
@@ -35,11 +35,11 @@ public abstract class MixinEnchantmentHelper {
                     "processDurabilityChange(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;I)I",
             at = @At("HEAD"),
             cancellable = true)
-    private static void processDurabilityChange(
-            ServerLevel level,
-            ItemStack stack,
-            int baseDamage,
-            CallbackInfoReturnable<Integer> cir) {
+    private static void processDurabilityChange$head(
+            final ServerLevel level,
+            final ItemStack stack,
+            final int baseDamage,
+            final CallbackInfoReturnable<Integer> cir) {
         if (level.getGameRules().get(ModGameRules.DISABLE_DURABILITY)) {
             cir.setReturnValue(0);
         }

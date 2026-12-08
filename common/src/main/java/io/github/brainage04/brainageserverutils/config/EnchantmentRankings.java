@@ -49,7 +49,7 @@ public final class EnchantmentRankings {
 
     private EnchantmentRankings() {}
 
-    public static void initialize(Path configDirectory) {
+    public static void initialize(final Path configDirectory) {
         file =
                 JsonFile.builder(configDirectory.resolve(FILE_NAME), GSON, Document.class)
                         .decoder(EnchantmentRankings::decode)
@@ -91,26 +91,26 @@ public final class EnchantmentRankings {
 
     /// Rejects anything that is not a document of unique, valid enchantment IDs, keeping the
     /// strings as written.
-    private static Document decode(JsonElement document) {
+    private static Document decode(final JsonElement document) {
         if (!(document instanceof JsonObject object)
                 || !(object.get(RANKINGS_KEY) instanceof JsonArray rankingsJson)) {
             throw new JsonParseException(
                     "must be an object with an \"" + RANKINGS_KEY + "\" array");
         }
 
-        List<List<String>> rankings = new ArrayList<>();
-        Set<Identifier> seen = new HashSet<>();
+        final List<List<String>> rankings = new ArrayList<>();
+        final Set<Identifier> seen = new HashSet<>();
         for (JsonElement rankingJson : rankingsJson) {
             if (!(rankingJson instanceof JsonArray entries)) {
                 throw new JsonParseException("each ranking must be an array of enchantment IDs");
             }
-            List<String> ranking = new ArrayList<>();
+            final List<String> ranking = new ArrayList<>();
             for (JsonElement entry : entries) {
-                String value =
+                final String value =
                         entry.isJsonPrimitive() && entry.getAsJsonPrimitive().isString()
                                 ? entry.getAsString()
                                 : null;
-                Identifier id = value == null ? null : Identifier.tryParse(value);
+                final Identifier id = value == null ? null : Identifier.tryParse(value);
                 if (id == null) {
                     throw new JsonParseException("contains an invalid enchantment ID: " + entry);
                 }
@@ -124,13 +124,13 @@ public final class EnchantmentRankings {
         return new Document(List.copyOf(rankings));
     }
 
-    private static List<List<Identifier>> toIdentifiers(List<List<String>> rankings) {
+    private static List<List<Identifier>> toIdentifiers(final List<List<String>> rankings) {
         return rankings.stream()
                 .map(ranking -> ranking.stream().map(Identifier::parse).toList())
                 .toList();
     }
 
-    private static String problem(JsonParseException exception) {
+    private static String problem(final JsonParseException exception) {
         // Gson's syntax errors are the unreadable-file case. The decoder's own messages are
         // configuration problems.
         return exception instanceof JsonSyntaxException
@@ -142,7 +142,7 @@ public final class EnchantmentRankings {
     private record Document(List<List<String>> enchantment_rankings) {}
 
     public static final class InvalidConfigException extends Exception {
-        public InvalidConfigException(String problem) {
+        public InvalidConfigException(final String problem) {
             super(FILE_NAME + " " + problem);
         }
     }

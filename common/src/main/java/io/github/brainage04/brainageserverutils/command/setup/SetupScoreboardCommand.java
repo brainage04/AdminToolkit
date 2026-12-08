@@ -14,9 +14,9 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 public final class SetupScoreboardCommand {
     private SetupScoreboardCommand() {}
 
-    public static int execute(CommandSourceStack source) {
+    public static int execute(final CommandSourceStack source) {
         source.sendSuccess(() -> Component.literal("Setting up scoreboard..."), true);
-        ServerScoreboard scoreboard = source.getServer().getScoreboard();
+        final ServerScoreboard scoreboard = source.getServer().getScoreboard();
         setupObjective(scoreboard, "Health", ObjectiveCriteria.HEALTH, DisplaySlot.BELOW_NAME);
         setupObjective(scoreboard, "Deaths", ObjectiveCriteria.DEATH_COUNT, DisplaySlot.LIST);
         setupObjective(
@@ -26,10 +26,10 @@ public final class SetupScoreboardCommand {
     }
 
     private static void setupObjective(
-            ServerScoreboard scoreboard,
-            String name,
-            ObjectiveCriteria criterion,
-            DisplaySlot displaySlot) {
+            final ServerScoreboard scoreboard,
+            final String name,
+            final ObjectiveCriteria criterion,
+            final DisplaySlot displaySlot) {
         Objective objective = scoreboard.getObjective(name);
         if (objective == null) {
             objective =
@@ -44,7 +44,7 @@ public final class SetupScoreboardCommand {
         scoreboard.setDisplayObjective(displaySlot, objective);
     }
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("setupscoreboard")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

@@ -23,7 +23,7 @@ public final class FlyCommand {
 
     private FlyCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 PlayerTargets.command("fly", (source, targets) -> execute(source, targets, null))
                         .then(
@@ -47,16 +47,18 @@ public final class FlyCommand {
     }
 
     private static int execute(
-            CommandSourceStack source, Collection<ServerPlayer> targets, Boolean enabled)
+            final CommandSourceStack source,
+            final Collection<ServerPlayer> targets,
+            final Boolean enabled)
             throws CommandSyntaxException {
-        List<ServerPlayer> enabledFor = new ArrayList<>();
-        List<ServerPlayer> disabledFor = new ArrayList<>();
+        final List<ServerPlayer> enabledFor = new ArrayList<>();
+        final List<ServerPlayer> disabledFor = new ArrayList<>();
         for (ServerPlayer player : targets) {
             if (player.isCreative() || player.isSpectator()) {
                 continue;
             }
-            Abilities abilities = player.getAbilities();
-            boolean mayFly = enabled == null ? !abilities.mayfly : enabled;
+            final Abilities abilities = player.getAbilities();
+            final boolean mayFly = enabled == null ? !abilities.mayfly : enabled;
             abilities.mayfly = mayFly;
             if (!mayFly) {
                 abilities.flying = false;

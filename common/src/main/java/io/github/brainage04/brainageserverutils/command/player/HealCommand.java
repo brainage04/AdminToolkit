@@ -16,11 +16,12 @@ import net.minecraft.world.food.FoodData;
 public final class HealCommand {
     private HealCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(PlayerTargets.command("heal", HealCommand::execute));
     }
 
-    private static int execute(CommandSourceStack source, Collection<ServerPlayer> targets) {
+    private static int execute(
+            final CommandSourceStack source, final Collection<ServerPlayer> targets) {
         for (ServerPlayer player : targets) {
             heal(player);
         }
@@ -28,15 +29,15 @@ public final class HealCommand {
         return targets.size();
     }
 
-    private static void heal(ServerPlayer player) {
+    private static void heal(final ServerPlayer player) {
         player.setHealth(player.getMaxHealth());
-        FoodData food = player.getFoodData();
+        final FoodData food = player.getFoodData();
         food.setFoodLevel(FoodConstants.MAX_FOOD);
         food.setSaturation(FoodConstants.MAX_SATURATION);
         player.clearFire();
         player.setTicksFrozen(0);
         player.setAirSupply(player.getMaxAirSupply());
-        List<Holder<MobEffect>> harmful =
+        final List<Holder<MobEffect>> harmful =
                 player.getActiveEffects().stream()
                         .map(MobEffectInstance::getEffect)
                         .filter(effect -> effect.value().getCategory() == MobEffectCategory.HARMFUL)

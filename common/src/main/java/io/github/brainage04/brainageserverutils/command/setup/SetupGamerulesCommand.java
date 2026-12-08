@@ -27,19 +27,19 @@ public final class SetupGamerulesCommand {
 
         private final boolean sandbox;
 
-        Preset(boolean sandbox) {
+        Preset(final boolean sandbox) {
             this.sandbox = sandbox;
         }
 
         String commandName() {
-            return name().toLowerCase(Locale.ROOT);
+            return this.name().toLowerCase(Locale.ROOT);
         }
     }
 
     private SetupGamerulesCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root =
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        final LiteralArgumentBuilder<CommandSourceStack> root =
                 Commands.literal("setupgamerules")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         for (Preset preset : Preset.values()) {
@@ -50,9 +50,9 @@ public final class SetupGamerulesCommand {
         dispatcher.register(root);
     }
 
-    private static int execute(CommandSourceStack source, Preset preset) {
-        MinecraftServer server = source.getServer();
-        GameRules rules = server.getGameRules();
+    private static int execute(final CommandSourceStack source, final Preset preset) {
+        final MinecraftServer server = source.getServer();
+        final GameRules rules = server.getGameRules();
         rules.set(GameRules.MOB_GRIEFING, false, server);
         rules.set(GameRules.KEEP_INVENTORY, true, server);
         rules.set(GameRules.MOB_EXPLOSION_DROP_DECAY, false, server);

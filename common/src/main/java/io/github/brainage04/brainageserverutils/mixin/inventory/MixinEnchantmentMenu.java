@@ -20,7 +20,7 @@ public abstract class MixinEnchantmentMenu {
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z",
                             ordinal = 1))
-    private boolean clickMenuButton$waiveLevelRequirement(Player player) {
+    private boolean clickMenuButton$waiveLevelRequirement(final Player player) {
         return player.hasInfiniteMaterials()
                 || RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING);
     }

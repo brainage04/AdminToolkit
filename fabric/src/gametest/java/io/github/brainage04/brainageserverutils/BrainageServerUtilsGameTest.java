@@ -6,85 +6,85 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class BrainageServerUtilsGameTest {
     @GameTest
-    public void itemAndConsumptionRulesChangeRuntimeBehavior(GameTestHelper helper) {
+    public void itemAndConsumptionRulesChangeRuntimeBehavior(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::itemAndConsumptionRulesChangeRuntimeBehavior);
     }
 
     @GameTest
-    public void durabilityRulePreventsItemDamage(GameTestHelper helper) {
+    public void durabilityRulePreventsItemDamage(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::durabilityRulePreventsItemDamage);
     }
 
     @GameTest
-    public void bucketRulePreservesSourceWithoutDuplicatingResults(GameTestHelper helper) {
+    public void bucketRulePreservesSourceWithoutDuplicatingResults(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::bucketRulePreservesSourceWithoutDuplicatingResults);
     }
 
     @GameTest
-    public void preservedAmmunitionCannotBePickedUp(GameTestHelper helper) {
+    public void preservedAmmunitionCannotBePickedUp(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::preservedAmmunitionCannotBePickedUp);
     }
 
     @GameTest
-    public void scoreboardTracksHealthDeathsAndPlayerKills(GameTestHelper helper) {
+    public void scoreboardTracksHealthDeathsAndPlayerKills(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::scoreboardTracksHealthDeathsAndPlayerKills);
     }
 
     @GameTest
-    public void maxEnchantResolvesConflictsByPreference(GameTestHelper helper) {
+    public void maxEnchantResolvesConflictsByPreference(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::maxEnchantResolvesConflictsByPreference);
     }
 
     @GameTest
-    public void hungerAndCooldownRulesAffectPlayers(GameTestHelper helper) {
+    public void hungerAndCooldownRulesAffectPlayers(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::hungerAndCooldownRulesAffectPlayers);
     }
 
     @GameTest
-    public void enchantingRulesWaiveLevelCostsAndCap(GameTestHelper helper) {
+    public void enchantingRulesWaiveLevelCostsAndCap(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::enchantingRulesWaiveLevelCostsAndCap);
     }
 
     @GameTest
-    public void playerCommandsAffectTheirTargets(GameTestHelper helper) {
+    public void playerCommandsAffectTheirTargets(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::playerCommandsAffectTheirTargets);
     }
 
     @GameTest
-    public void flightAndEnchantingAbilitiesFollowMenuAndGameMode(GameTestHelper helper) {
+    public void flightAndEnchantingAbilitiesFollowMenuAndGameMode(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::flightAndEnchantingAbilitiesFollowMenuAndGameMode);
     }
 
     @GameTest
-    public void rankingsReloadAndRejectInvalidConfiguration(GameTestHelper helper) {
+    public void rankingsReloadAndRejectInvalidConfiguration(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::rankingsReloadAndRejectInvalidConfiguration);
     }
 
     @GameTest
-    public void rankingsFromPreviousVersionLoad(GameTestHelper helper) {
+    public void rankingsFromPreviousVersionLoad(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::rankingsFromPreviousVersionLoad);
     }
 
     @GameTest
-    public void defaultRankingsKeepPreviousFormat(GameTestHelper helper) {
+    public void defaultRankingsKeepPreviousFormat(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::defaultRankingsKeepPreviousFormat);
     }
 
     @GameTest
-    public void unreadableRankingsAreNotOverwritten(GameTestHelper helper) {
+    public void unreadableRankingsAreNotOverwritten(final GameTestHelper helper) {
         ServerUtilsGameTests.runIsolated(
                 helper, ServerUtilsGameTests::unreadableRankingsAreNotOverwritten);
     }

@@ -20,7 +20,7 @@ public class MixinItemUtils {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
-    private static boolean createFilledResult$injected(Player player) {
+    private static boolean createFilledResult$injected(final Player player) {
         if (!(player.level() instanceof ServerLevel level)
                 || !level.getGameRules().get(ModGameRules.DISABLE_BUCKET_DECREMENT)) {
             return player.hasInfiniteMaterials();

@@ -48,7 +48,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.GameType;
@@ -63,9 +62,10 @@ public final class ServerUtilsGameTests {
 
     private ServerUtilsGameTests() {}
 
-    public static void runIsolated(GameTestHelper helper, Consumer<GameTestHelper> test) {
-        MinecraftServer server = helper.getLevel().getServer();
-        GameRules original = server.getGameRules().copy(helper.getLevel().enabledFeatures());
+    public static void runIsolated(
+            final GameTestHelper helper, final Consumer<GameTestHelper> test) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final GameRules original = server.getGameRules().copy(helper.getLevel().enabledFeatures());
         try {
             test.accept(helper);
         } finally {
@@ -73,12 +73,12 @@ public final class ServerUtilsGameTests {
         }
     }
 
-    public static void itemAndConsumptionRulesChangeRuntimeBehavior(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Zombie user = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+    public static void itemAndConsumptionRulesChangeRuntimeBehavior(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Zombie user = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
         assertTrue(user != null, "Expected to create a zombie");
-        ItemStack apples = new ItemStack(Items.APPLE, 3);
-        Consumable consumable = apples.get(DataComponents.CONSUMABLE);
+        final ItemStack apples = new ItemStack(Items.APPLE, 3);
+        final Consumable consumable = apples.get(DataComponents.CONSUMABLE);
         assertTrue(consumable != null, "Expected apples to have a consumable component");
         try {
             setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, false);
@@ -101,12 +101,12 @@ public final class ServerUtilsGameTests {
 
     /// Uses a zombie rather than a mock player: mock players report creative mode, which skips
     /// durability loss anyway.
-    public static void durabilityRulePreventsItemDamage(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Zombie user = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+    public static void durabilityRulePreventsItemDamage(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Zombie user = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
         assertTrue(user != null, "Expected to create a zombie");
-        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
-        ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+        final ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        final ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
         user.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
         user.setItemSlot(EquipmentSlot.CHEST, chestplate);
         try {
@@ -139,8 +139,9 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    public static void bucketRulePreservesSourceWithoutDuplicatingResults(GameTestHelper helper) {
-        ServerPlayer player = survivalPlayer(helper);
+    public static void bucketRulePreservesSourceWithoutDuplicatingResults(
+            final GameTestHelper helper) {
+        final ServerPlayer player = survivalPlayer(helper);
         try {
             assertTrue(!player.hasInfiniteMaterials(), "Expected survival bucket consumption");
             for (boolean preserveItems : List.of(false, true)) {
@@ -179,14 +180,14 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    public static void preservedAmmunitionCannotBePickedUp(GameTestHelper helper) {
-        ServerPlayer player = survivalPlayer(helper);
+    public static void preservedAmmunitionCannotBePickedUp(final GameTestHelper helper) {
+        final ServerPlayer player = survivalPlayer(helper);
         try {
             player.getInventory().clearContent();
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 3));
             setRule(helper, ModGameRules.DISABLE_ITEM_DECREMENT, true);
-            Arrow preserved = shootArrow(helper, player);
+            final Arrow preserved = shootArrow(helper, player);
             assertEquals(
                     3,
                     player.getOffhandItem().getCount(),
@@ -201,7 +202,7 @@ public final class ServerUtilsGameTests {
                     3, player.getOffhandItem().getCount(), "Expected no duplicated ammunition");
             preserved.discard();
 
-            Arrow ordinary = shootArrow(helper, player);
+            final Arrow ordinary = shootArrow(helper, player);
             assertEquals(
                     2,
                     player.getOffhandItem().getCount(),
@@ -226,14 +227,14 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    private static Arrow shootArrow(GameTestHelper helper, ServerPlayer player) {
-        ItemStack bow = player.getMainHandItem();
+    private static Arrow shootArrow(final GameTestHelper helper, final ServerPlayer player) {
+        final ItemStack bow = player.getMainHandItem();
         assertTrue(
                 bow.getItem()
                         .releaseUsing(
                                 bow, helper.getLevel(), player, bow.getUseDuration(player) - 20),
                 "Expected a fully drawn bow to fire");
-        List<Arrow> arrows =
+        final List<Arrow> arrows =
                 helper.getLevel()
                         .getEntitiesOfClass(
                                 Arrow.class,
@@ -243,24 +244,24 @@ public final class ServerUtilsGameTests {
         return arrows.getFirst();
     }
 
-    public static void scoreboardTracksHealthDeathsAndPlayerKills(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        ServerScoreboard scoreboard = server.getScoreboard();
-        List<Objective> originalObjectives = List.copyOf(scoreboard.getObjectives());
-        Objective belowName = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
-        Objective list = scoreboard.getDisplayObjective(DisplaySlot.LIST);
-        Objective sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
-        ServerPlayer killer = survivalPlayer(helper);
-        ServerPlayer victim = survivalPlayer(helper);
+    public static void scoreboardTracksHealthDeathsAndPlayerKills(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerScoreboard scoreboard = server.getScoreboard();
+        final List<Objective> originalObjectives = List.copyOf(scoreboard.getObjectives());
+        final Objective belowName = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
+        final Objective list = scoreboard.getDisplayObjective(DisplaySlot.LIST);
+        final Objective sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+        final ServerPlayer killer = survivalPlayer(helper);
+        final ServerPlayer victim = survivalPlayer(helper);
         try {
             setRule(helper, GameRules.PVP, true);
             run(
                     server,
                     server.createCommandSourceStack().withSuppressedOutput(),
                     "setupscoreboard");
-            Objective health = scoreboard.getObjective("Health");
-            Objective deaths = scoreboard.getObjective("Deaths");
-            Objective kills = scoreboard.getObjective("Kills");
+            final Objective health = scoreboard.getObjective("Health");
+            final Objective deaths = scoreboard.getObjective("Deaths");
+            final Objective kills = scoreboard.getObjective("Kills");
             assertTrue(
                     health != null
                             && health.getCriteria() == ObjectiveCriteria.HEALTH
@@ -324,13 +325,13 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    public static void maxEnchantResolvesConflictsByPreference(GameTestHelper helper) {
-        HolderLookup.RegistryLookup<Enchantment> enchantments = enchantments(helper);
-        List<List<Identifier>> rankings = EnchantmentRankings.defaults();
+    public static void maxEnchantResolvesConflictsByPreference(final GameTestHelper helper) {
+        final HolderLookup.RegistryLookup<Enchantment> enchantments = enchantments(helper);
+        final List<List<Identifier>> rankings = EnchantmentRankings.defaults();
 
-        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        final ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         sword.enchant(enchantment(helper, Enchantments.SMITE), 1);
-        MaxEnchantment.Result ranked =
+        final MaxEnchantment.Result ranked =
                 MaxEnchantment.apply(sword, enchantments, rankings, List.of());
         assertEquals(
                 5,
@@ -344,7 +345,7 @@ public final class ServerUtilsGameTests {
                 ranked.conflicts().stream().allMatch(MaxEnchantment.Conflict::decided),
                 "Expected every sword conflict to be decided by a ranking");
 
-        ItemStack preferredSword = new ItemStack(Items.DIAMOND_SWORD);
+        final ItemStack preferredSword = new ItemStack(Items.DIAMOND_SWORD);
         MaxEnchantment.apply(
                 preferredSword,
                 enchantments,
@@ -359,7 +360,7 @@ public final class ServerUtilsGameTests {
                 level(helper, Enchantments.SHARPNESS, preferredSword),
                 "Expected Sharpness to be dropped for Smite");
 
-        ItemStack bow = new ItemStack(Items.BOW);
+        final ItemStack bow = new ItemStack(Items.BOW);
         MaxEnchantment.apply(bow, enchantments, rankings, List.of());
         assertEquals(
                 1,
@@ -370,35 +371,35 @@ public final class ServerUtilsGameTests {
                 level(helper, Enchantments.MENDING, bow),
                 "Expected Mending to be dropped for Infinity");
 
-        ItemStack crossbow = new ItemStack(Items.CROSSBOW);
-        List<List<Identifier>> withoutCrossbowRanking =
+        final ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+        final List<List<Identifier>> withoutCrossbowRanking =
                 rankings.stream()
                         .filter(ranking -> !ranking.contains(Enchantments.MULTISHOT.identifier()))
                         .toList();
-        MaxEnchantment.Result unranked =
+        final MaxEnchantment.Result unranked =
                 MaxEnchantment.apply(crossbow, enchantments, withoutCrossbowRanking, List.of());
         assertTrue(
                 unranked.conflicts().stream().anyMatch(conflict -> !conflict.decided()),
                 "Expected an unranked Multishot/Piercing conflict to be reported as undecided");
 
-        ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
+        final ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
         MaxEnchantment.apply(helmet, enchantments, rankings, List.of());
         assertEquals(
                 0,
                 level(helper, Enchantments.BINDING_CURSE, helmet),
                 "Expected curses to be left off");
 
-        ItemStack apple = new ItemStack(Items.APPLE);
-        MaxEnchantment.Result nothing =
+        final ItemStack apple = new ItemStack(Items.APPLE);
+        final MaxEnchantment.Result nothing =
                 MaxEnchantment.apply(apple, enchantments, rankings, List.of());
         assertTrue(
-                nothing.applied().isEmpty() && apple.getEnchantments().isEmpty(),
+                nothing.applied().isEmpty() && enchantmentsOf(apple).isEmpty(),
                 "Expected apples to stay unenchanted");
         helper.succeed();
     }
 
-    public static void hungerAndCooldownRulesAffectPlayers(GameTestHelper helper) {
-        ServerPlayer player = survivalPlayer(helper);
+    public static void hungerAndCooldownRulesAffectPlayers(final GameTestHelper helper) {
+        final ServerPlayer player = survivalPlayer(helper);
         try {
             player.getFoodData().setFoodLevel(3);
             setRule(helper, ModGameRules.DISABLE_HUNGER, false);
@@ -419,15 +420,15 @@ public final class ServerUtilsGameTests {
                     player.getFoodData().getSaturationLevel() == 5.0F,
                     "Expected hunger disabling to preserve saturation");
 
-            ItemStack pearl = new ItemStack(Items.ENDER_PEARL);
+            final ItemStack pearl = new ItemStack(Items.ENDER_PEARL);
             setRule(helper, ModGameRules.DISABLE_ITEM_COOLDOWNS, true);
             player.getCooldowns().addCooldown(pearl, 20);
             assertTrue(
                     !player.getCooldowns().isOnCooldown(pearl),
                     "Expected disable_item_cooldowns to drop the cooldown");
 
-            ItemStack shield = new ItemStack(Items.SHIELD);
-            BlocksAttacks blocksAttacks = shield.get(DataComponents.BLOCKS_ATTACKS);
+            final ItemStack shield = new ItemStack(Items.SHIELD);
+            final BlocksAttacks blocksAttacks = shield.get(DataComponents.BLOCKS_ATTACKS);
             assertTrue(blocksAttacks != null, "Expected shields to block attacks");
             blocksAttacks.disable(player.level(), player, 5.0F, shield);
             assertTrue(
@@ -450,10 +451,10 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    public static void enchantingRulesWaiveLevelCostsAndCap(GameTestHelper helper) {
-        ServerPlayer player = survivalPlayer(helper);
+    public static void enchantingRulesWaiveLevelCostsAndCap(final GameTestHelper helper) {
+        final ServerPlayer player = survivalPlayer(helper);
         try {
-            EnchantmentMenu table =
+            final EnchantmentMenu table =
                     new EnchantmentMenu(
                             0,
                             player.getInventory(),
@@ -480,10 +481,10 @@ public final class ServerUtilsGameTests {
             player.onEnchantmentPerformed(ItemStack.EMPTY, 3);
             assertEquals(10, player.experienceLevel, "Expected free_enchanting to keep levels");
 
-            AnvilMenu anvil = new AnvilMenu(0, player.getInventory());
-            ItemStack worn = new ItemStack(Items.DIAMOND_SWORD);
+            final AnvilMenu anvil = new AnvilMenu(0, player.getInventory());
+            final ItemStack worn = new ItemStack(Items.DIAMOND_SWORD);
             worn.set(DataComponents.REPAIR_COST, 50);
-            ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+            final ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
             book.enchant(enchantment(helper, Enchantments.SHARPNESS), 1);
             anvil.getSlot(0).set(worn);
             anvil.getSlot(1).set(book);
@@ -521,15 +522,15 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    public static void playerCommandsAffectTheirTargets(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        ServerPlayer player = survivalPlayer(helper);
-        CommandSourceStack source =
+    public static void playerCommandsAffectTheirTargets(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerPlayer player = survivalPlayer(helper);
+        final CommandSourceStack source =
                 server.createCommandSourceStack().withEntity(player).withSuppressedOutput();
         try {
             player.getInventory().clearContent();
             run(server, source, "kit netherite");
-            ItemStack sword = findItem(player, Items.NETHERITE_SWORD);
+            final ItemStack sword = findItem(player, Items.NETHERITE_SWORD);
             assertEquals(
                     5,
                     level(helper, Enchantments.SHARPNESS, sword),
@@ -550,7 +551,8 @@ public final class ServerUtilsGameTests {
             assertTrue(
                     findItem(player, Items.ELYTRA).has(DataComponents.UNBREAKABLE),
                     "Expected unbreakable elytra");
-            var fireworks = findItem(player, Items.FIREWORK_ROCKET).get(DataComponents.FIREWORKS);
+            final var fireworks =
+                    findItem(player, Items.FIREWORK_ROCKET).get(DataComponents.FIREWORKS);
             assertTrue(
                     fireworks != null
                             && fireworks.flightDuration() == 3
@@ -562,7 +564,7 @@ public final class ServerUtilsGameTests {
                 player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
             }
             run(server, source, "kit elytra");
-            List<ItemEntity> dropped =
+            final List<ItemEntity> dropped =
                     player.level()
                             .getEntitiesOfClass(
                                     ItemEntity.class, player.getBoundingBox().inflate(4.0));
@@ -674,21 +676,22 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    public static void flightAndEnchantingAbilitiesFollowMenuAndGameMode(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        ServerPlayer player = survivalPlayer(helper);
-        CommandSourceStack source =
+    public static void flightAndEnchantingAbilitiesFollowMenuAndGameMode(
+            final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerPlayer player = survivalPlayer(helper);
+        final CommandSourceStack source =
                 server.createCommandSourceStack().withEntity(player).withSuppressedOutput();
         try {
             run(server, source, "fly");
-            assertTrue(player.getAbilities().mayfly, "Expected /fly to toggle survival flight on");
+            assertTrue(mayFly(player), "Expected /fly to toggle survival flight on");
             player.getAbilities().flying = true;
             setRule(helper, ModGameRules.FREE_ENCHANTING, true);
             player.openMenu(
                     new SimpleMenuProvider(
                             (id, inventory, menuPlayer) -> new EnchantmentMenu(id, inventory),
                             Component.literal("Free enchanting")));
-            ClientboundPlayerAbilitiesPacket shown = shownAbilities(player);
+            final ClientboundPlayerAbilitiesPacket shown = shownAbilities(player);
             assertTrue(
                     shown.canInstabuild()
                             && shown.canFly()
@@ -706,20 +709,19 @@ public final class ServerUtilsGameTests {
                     "Expected closing the menu to restore normal abilities");
             run(server, source, "fly @s false");
             assertTrue(
-                    !player.getAbilities().mayfly && !player.getAbilities().flying,
+                    !mayFly(player) && !player.getAbilities().flying,
                     "Expected flight revocation to stop flight");
             player.setGameMode(GameType.ADVENTURE);
             run(server, source, "fly @s true");
-            assertTrue(player.getAbilities().mayfly, "Expected adventure flight");
+            assertTrue(mayFly(player), "Expected adventure flight");
             player.setGameMode(GameType.CREATIVE);
             run(server, source, "fly @s false");
             assertTrue(
-                    player.getAbilities().mayfly && shownAbilities(player).canInstabuild(),
+                    mayFly(player) && shownAbilities(player).canInstabuild(),
                     "Expected /fly to leave creative abilities alone");
             player.setGameMode(GameType.SURVIVAL);
-            assertTrue(
-                    !player.getAbilities().mayfly, "Expected a game-mode change to reset flight");
-            var denied =
+            assertTrue(!mayFly(player), "Expected a game-mode change to reset flight");
+            final var denied =
                     server.getCommands()
                             .getDispatcher()
                             .parse("more", source.withPermission(PermissionSet.NO_PERMISSIONS));
@@ -733,14 +735,14 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    private static ClientboundPlayerAbilitiesPacket shownAbilities(ServerPlayer player) {
+    private static ClientboundPlayerAbilitiesPacket shownAbilities(final ServerPlayer player) {
         return ((ShownAbilities) player)
                 .brainageserverutils$showAbilities(
                         new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
     }
 
-    public static void rankingsReloadAndRejectInvalidConfiguration(GameTestHelper helper) {
-        Path path = EnchantmentRankings.path();
+    public static void rankingsReloadAndRejectInvalidConfiguration(final GameTestHelper helper) {
+        final Path path = EnchantmentRankings.path();
         byte[] original = null;
         try {
             original = Files.readAllBytes(path);
@@ -753,7 +755,7 @@ public final class ServerUtilsGameTests {
                             .getFirst()
                             .equals(Enchantments.SMITE.identifier()),
                     "Expected edited rankings to load without restarting");
-            ServerPlayer player = survivalPlayer(helper);
+            final ServerPlayer player = survivalPlayer(helper);
             try {
                 player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
                 run(
@@ -780,7 +782,7 @@ public final class ServerUtilsGameTests {
                                 .withSuppressedOutput(),
                         "maxenchant");
                 assertTrue(
-                        player.getMainHandItem().getEnchantments().isEmpty(),
+                        enchantmentsOf(player.getMainHandItem()).isEmpty(),
                         "Expected unknown IDs not to change the held item");
             } finally {
                 removePlayer(player);
@@ -824,27 +826,27 @@ public final class ServerUtilsGameTests {
 
     /// A rankings file written by the previous version loads unchanged and keeps its bytes through
     /// commands and a restart.
-    public static void rankingsFromPreviousVersionLoad(GameTestHelper helper) {
-        Path path = EnchantmentRankings.path();
+    public static void rankingsFromPreviousVersionLoad(final GameTestHelper helper) {
+        final Path path = EnchantmentRankings.path();
         byte[] original = null;
         ServerPlayer player = null;
         // Exactly the bytes the previous version wrote for a hand-edited file: pretty Gson, no
         // trailing newline.
-        String previous =
+        final String previous =
                 """
-                {
-                  "enchantment_rankings": [
-                    [
-                      "minecraft:smite",
-                      "minecraft:sharpness"
-                    ]
-                  ]
-                }""";
+                        {
+                          "enchantment_rankings": [
+                            [
+                              "minecraft:smite",
+                              "minecraft:sharpness"
+                            ]
+                          ]
+                        }""";
         try {
             original = Files.readAllBytes(path);
             Files.writeString(path, previous);
             EnchantmentRankings.initialize(path.getParent());
-            List<List<Identifier>> loaded = EnchantmentRankings.load();
+            final List<List<Identifier>> loaded = EnchantmentRankings.load();
             assertTrue(
                     loaded.equals(
                             List.of(
@@ -886,57 +888,57 @@ public final class ServerUtilsGameTests {
     }
 
     /// The recreated default rankings file matches the previous version's format byte for byte.
-    public static void defaultRankingsKeepPreviousFormat(GameTestHelper helper) {
-        Path path = EnchantmentRankings.path();
+    public static void defaultRankingsKeepPreviousFormat(final GameTestHelper helper) {
+        final Path path = EnchantmentRankings.path();
         byte[] original = null;
         // The previous version's default file, captured from a real install: pretty Gson, no
         // trailing newline.
-        String expected =
+        final String expected =
                 """
-                {
-                  "enchantment_rankings": [
-                    [
-                      "minecraft:sharpness",
-                      "minecraft:density",
-                      "minecraft:breach",
-                      "minecraft:smite",
-                      "minecraft:bane_of_arthropods",
-                      "minecraft:impaling"
-                    ],
-                    [
-                      "minecraft:protection",
-                      "minecraft:blast_protection",
-                      "minecraft:fire_protection",
-                      "minecraft:projectile_protection"
-                    ],
-                    [
-                      "minecraft:infinity",
-                      "minecraft:mending"
-                    ],
-                    [
-                      "minecraft:fortune",
-                      "minecraft:silk_touch"
-                    ],
-                    [
-                      "minecraft:multishot",
-                      "minecraft:piercing"
-                    ],
-                    [
-                      "minecraft:depth_strider",
-                      "minecraft:frost_walker"
-                    ],
-                    [
-                      "minecraft:loyalty",
-                      "minecraft:channeling",
-                      "minecraft:riptide"
-                    ]
-                  ]
-                }""";
+                        {
+                          "enchantment_rankings": [
+                            [
+                              "minecraft:sharpness",
+                              "minecraft:density",
+                              "minecraft:breach",
+                              "minecraft:smite",
+                              "minecraft:bane_of_arthropods",
+                              "minecraft:impaling"
+                            ],
+                            [
+                              "minecraft:protection",
+                              "minecraft:blast_protection",
+                              "minecraft:fire_protection",
+                              "minecraft:projectile_protection"
+                            ],
+                            [
+                              "minecraft:infinity",
+                              "minecraft:mending"
+                            ],
+                            [
+                              "minecraft:fortune",
+                              "minecraft:silk_touch"
+                            ],
+                            [
+                              "minecraft:multishot",
+                              "minecraft:piercing"
+                            ],
+                            [
+                              "minecraft:depth_strider",
+                              "minecraft:frost_walker"
+                            ],
+                            [
+                              "minecraft:loyalty",
+                              "minecraft:channeling",
+                              "minecraft:riptide"
+                            ]
+                          ]
+                        }""";
         try {
             original = Files.readAllBytes(path);
             Files.deleteIfExists(path);
             EnchantmentRankings.initialize(path.getParent());
-            String recreated = Files.readString(path);
+            final String recreated = Files.readString(path);
             assertTrue(
                     recreated.equals(expected),
                     "Expected the recreated defaults to match the previous version's format, got:\n"
@@ -955,8 +957,8 @@ public final class ServerUtilsGameTests {
 
     /// An unreadable rankings file is reported and kept byte for byte. Commands change nothing and
     /// no restart rewrites it.
-    public static void unreadableRankingsAreNotOverwritten(GameTestHelper helper) {
-        Path path = EnchantmentRankings.path();
+    public static void unreadableRankingsAreNotOverwritten(final GameTestHelper helper) {
+        final Path path = EnchantmentRankings.path();
         byte[] original = null;
         ServerPlayer player = null;
         try {
@@ -1006,7 +1008,7 @@ public final class ServerUtilsGameTests {
         helper.succeed();
     }
 
-    private static void assertRankingsRejected(String message) {
+    private static void assertRankingsRejected(final String message) {
         boolean rejected = false;
         try {
             EnchantmentRankings.load();
@@ -1016,7 +1018,7 @@ public final class ServerUtilsGameTests {
         assertTrue(rejected, message);
     }
 
-    private static void restoreRankings(Path path, byte[] original) {
+    private static void restoreRankings(final Path path, final byte[] original) {
         if (original == null) {
             return;
         }
@@ -1029,9 +1031,9 @@ public final class ServerUtilsGameTests {
         }
     }
 
-    private static ServerPlayer survivalPlayer(GameTestHelper helper) {
-        UUID id = UUID.randomUUID();
-        GameTestPlayer fixture =
+    private static ServerPlayer survivalPlayer(final GameTestHelper helper) {
+        final UUID id = UUID.randomUUID();
+        final GameTestPlayer fixture =
                 GameTestPlayer.join(
                                 helper, new GameProfile(id, "bsu-" + id.toString().substring(0, 8)))
                         .markLoaded()
@@ -1043,19 +1045,21 @@ public final class ServerUtilsGameTests {
         return fixture.player();
     }
 
-    private static void removePlayer(ServerPlayer player) {
-        GameTestPlayer fixture;
+    private static void removePlayer(final ServerPlayer player) {
+        final GameTestPlayer fixture;
         synchronized (JOINED_PLAYERS) {
             fixture = JOINED_PLAYERS.remove(player);
         }
         fixture.close();
     }
 
-    private static void run(MinecraftServer server, CommandSourceStack source, String command) {
+    private static void run(
+            final MinecraftServer server, final CommandSourceStack source, final String command) {
         server.getCommands().performPrefixedCommand(source, command);
     }
 
-    private static ItemStack findItem(ServerPlayer player, net.minecraft.world.item.Item item) {
+    private static ItemStack findItem(
+            final ServerPlayer player, final net.minecraft.world.item.Item item) {
         for (ItemStack stack : player.getInventory()) {
             if (stack.is(item)) {
                 return stack;
@@ -1064,39 +1068,56 @@ public final class ServerUtilsGameTests {
         throw new AssertionError("Expected " + item + " in the inventory");
     }
 
-    private static HolderLookup.RegistryLookup<Enchantment> enchantments(GameTestHelper helper) {
+    private static HolderLookup.RegistryLookup<Enchantment> enchantments(
+            final GameTestHelper helper) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
     }
 
     private static Holder.Reference<Enchantment> enchantment(
-            GameTestHelper helper, ResourceKey<Enchantment> key) {
+            final GameTestHelper helper, final ResourceKey<Enchantment> key) {
         return enchantments(helper).getOrThrow(key);
     }
 
-    private static int level(GameTestHelper helper, ResourceKey<Enchantment> key, ItemStack stack) {
-        return EnchantmentHelper.getItemEnchantmentLevel(enchantment(helper, key), stack);
+    /// The stack's own enchantment component, as `EnchantmentHelper.getItemEnchantmentLevel` reads
+    /// it (EnchantmentHelper.java:50 in the 26.3 sources); NeoForge deprecates that method and
+    /// `ItemStack.getEnchantments` for reading the same data.
+    private static ItemEnchantments enchantmentsOf(final ItemStack stack) {
+        return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
     }
 
-    private static void setRule(GameTestHelper helper, GameRule<Boolean> rule, boolean value) {
-        MinecraftServer server = helper.getLevel().getServer();
+    /// NeoForge deprecates reading `Abilities.mayfly` directly; the packed copy holds the same bit.
+    private static boolean mayFly(final ServerPlayer player) {
+        return player.getAbilities().pack().mayFly();
+    }
+
+    private static int level(
+            final GameTestHelper helper,
+            final ResourceKey<Enchantment> key,
+            final ItemStack stack) {
+        return enchantmentsOf(stack).getLevel(enchantment(helper, key));
+    }
+
+    private static void setRule(
+            final GameTestHelper helper, final GameRule<Boolean> rule, final boolean value) {
+        final MinecraftServer server = helper.getLevel().getServer();
         server.getGameRules().set(rule, value, server);
     }
 
-    private static void resetRules(GameTestHelper helper) {
+    private static void resetRules(final GameTestHelper helper) {
         for (GameRule<Boolean> rule : ModGameRules.REGISTERED) {
             setRule(helper, rule, false);
         }
-        MinecraftServer server = helper.getLevel().getServer();
+        final MinecraftServer server = helper.getLevel().getServer();
         server.getGameRules().set(GameRules.FALL_DAMAGE, true, server);
     }
 
-    private static void assertTrue(boolean condition, String message) {
+    private static void assertTrue(final boolean condition, final String message) {
         if (!condition) {
             throw new AssertionError(message);
         }
     }
 
-    private static void assertEquals(int expected, int actual, String message) {
+    private static void assertEquals(final int expected, final int actual, final String message) {
         if (expected != actual) {
             throw new AssertionError(message + ": expected " + expected + ", found " + actual);
         }

@@ -28,7 +28,7 @@ public final class BrainageServerUtilsNeoForge implements LoaderPlatform {
             DeferredRegister.create(Registries.GAME_RULE, BrainageServerUtils.MOD_ID);
     private final IEventBus modBus;
 
-    public BrainageServerUtilsNeoForge(IEventBus modBus) {
+    public BrainageServerUtilsNeoForge(final IEventBus modBus) {
         this.modBus = modBus;
         BrainageServerUtils.initialize(this);
     }
@@ -44,7 +44,7 @@ public final class BrainageServerUtilsNeoForge implements LoaderPlatform {
     public void registerGameRules() {
         ModGameRules.initialize(
                 name -> {
-                    GameRule<Boolean> rule =
+                    final GameRule<Boolean> rule =
                             new GameRule<>(
                                     GameRuleCategory.PLAYER,
                                     GameRuleType.BOOL,
@@ -54,10 +54,10 @@ public final class BrainageServerUtilsNeoForge implements LoaderPlatform {
                                     value -> value ? 1 : 0,
                                     false,
                                     FeatureFlagSet.of());
-                    gameRules.register(name, () -> rule);
+                    this.gameRules.register(name, () -> rule);
                     return rule;
                 });
-        gameRules.register(modBus);
+        this.gameRules.register(this.modBus);
     }
 
     @Override

@@ -12,7 +12,7 @@ public final class BrainageServerUtils {
 
     private BrainageServerUtils() {}
 
-    public static void initialize(LoaderPlatform platform) {
+    public static void initialize(final LoaderPlatform platform) {
         LOGGER.info("{} initialising...", MOD_NAME);
         EnchantmentRankings.initialize(platform.configDirectory());
         platform.registerGameRules();

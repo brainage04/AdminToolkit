@@ -15,7 +15,8 @@ public final class ModCommands {
     private ModCommands() {}
 
     public static void initialize(
-            CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+            final CommandDispatcher<CommandSourceStack> dispatcher,
+            final CommandBuildContext buildContext) {
         FlyCommand.initialize(dispatcher);
         HealCommand.initialize(dispatcher);
         KitCommand.initialize(dispatcher);

@@ -30,15 +30,15 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
     private static final int INSTANT_CONSUMPTION_SLOT = 2;
 
     @Override
-    public void runTest(ClientGameTestContext context) {
-        Properties serverProperties = ClientGameTestServers.flatServerProperties();
+    public void runTest(final ClientGameTestContext context) {
+        final Properties serverProperties = ClientGameTestServers.flatServerProperties();
 
         ClientGameTestServers.withDedicatedServer(
                 context,
                 serverProperties,
                 "Brainage Server Utils inventory recording GameTest",
                 server -> {
-                    RuleSnapshot rules =
+                    final RuleSnapshot rules =
                             server.computeOnServer(
                                     BrainageServerUtilsClientGameTest::prepareDurabilityStage);
                     try {
@@ -137,17 +137,17 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
                 });
     }
 
-    private static RuleSnapshot prepareDurabilityStage(MinecraftServer server) {
-        ServerPlayer player = player(server);
-        GameRules rules = player.level().getGameRules();
-        RuleSnapshot snapshot = RuleSnapshot.capture(rules);
+    private static RuleSnapshot prepareDurabilityStage(final MinecraftServer server) {
+        final ServerPlayer player = player(server);
+        final GameRules rules = player.level().getGameRules();
+        final RuleSnapshot snapshot = RuleSnapshot.capture(rules);
         rules.set(ModGameRules.DISABLE_DURABILITY, true, server);
         rules.set(ModGameRules.DISABLE_ITEM_DECREMENT, true, server);
         rules.set(ModGameRules.INSTANT_CONSUME, true, server);
         rules.set(ModGameRules.FREE_ENCHANTING, true, server);
 
         player.getInventory().clearContent();
-        ItemStack pickaxe = named(Items.DIAMOND_PICKAXE, 1, "Durability preserved");
+        final ItemStack pickaxe = named(Items.DIAMOND_PICKAXE, 1, "Durability preserved");
         player.getInventory().setItem(DURABILITY_SLOT, pickaxe);
         player.getInventory()
                 .setItem(ITEM_PRESERVATION_SLOT, named(Items.APPLE, 3, "Item count preserved"));
@@ -165,9 +165,9 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
         return snapshot;
     }
 
-    private static void prepareItemPreservationStage(MinecraftServer server) {
-        ServerPlayer player = player(server);
-        ItemStack apples = player.getInventory().getItem(ITEM_PRESERVATION_SLOT);
+    private static void prepareItemPreservationStage(final MinecraftServer server) {
+        final ServerPlayer player = player(server);
+        final ItemStack apples = player.getInventory().getItem(ITEM_PRESERVATION_SLOT);
         apples.consume(1, player);
         if (apples.getCount() != 3) {
             throw new AssertionError(
@@ -175,18 +175,18 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
         }
     }
 
-    private static void prepareInstantConsumptionStage(MinecraftServer server) {
-        ServerPlayer player = player(server);
-        ItemStack goldenApple = player.getInventory().getItem(INSTANT_CONSUMPTION_SLOT);
-        Consumable consumable = goldenApple.get(DataComponents.CONSUMABLE);
+    private static void prepareInstantConsumptionStage(final MinecraftServer server) {
+        final ServerPlayer player = player(server);
+        final ItemStack goldenApple = player.getInventory().getItem(INSTANT_CONSUMPTION_SLOT);
+        final Consumable consumable = goldenApple.get(DataComponents.CONSUMABLE);
         if (consumable == null || consumable.consumeTicks() != 1) {
             throw new AssertionError(
                     "Expected instant_consume to make golden apples consume in one tick.");
         }
     }
 
-    private static void openEnchantingTable(MinecraftServer server) {
-        ServerPlayer player = player(server);
+    private static void openEnchantingTable(final MinecraftServer server) {
+        final ServerPlayer player = player(server);
         player.setExperienceLevels(0);
         player.openMenu(
                 new SimpleMenuProvider(
@@ -195,16 +195,16 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
                         Component.literal("Free enchanting")));
     }
 
-    private static void openTooExpensiveAnvil(MinecraftServer server) {
-        ServerPlayer player = player(server);
+    private static void openTooExpensiveAnvil(final MinecraftServer server) {
+        final ServerPlayer player = player(server);
         player.openMenu(
                 new SimpleMenuProvider(
                         (containerId, inventory, menuPlayer) ->
                                 new AnvilMenu(containerId, inventory, ContainerLevelAccess.NULL),
                         Component.literal("Too expensive")));
-        AnvilMenu anvil = (AnvilMenu) player.containerMenu;
+        final AnvilMenu anvil = (AnvilMenu) player.containerMenu;
         for (int slot = 0; slot < 2; slot++) {
-            ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+            final ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
             sword.set(DataComponents.REPAIR_COST, 39);
             sword.setDamageValue(slot == 0 ? 100 : 0);
             anvil.getSlot(slot).set(sword);
@@ -217,10 +217,10 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
         }
     }
 
-    private static void capAnvilCost(MinecraftServer server) {
-        ServerPlayer player = player(server);
+    private static void capAnvilCost(final MinecraftServer server) {
+        final ServerPlayer player = player(server);
         player.level().getGameRules().set(ModGameRules.DISABLE_TOO_EXPENSIVE, true, server);
-        AnvilMenu anvil = (AnvilMenu) player.containerMenu;
+        final AnvilMenu anvil = (AnvilMenu) player.containerMenu;
         anvil.slotsChanged(anvil.getSlot(0).container);
         if (anvil.getCost() != ModGameRules.TOO_EXPENSIVE_ANVIL_COST - 1) {
             throw new AssertionError(
@@ -230,13 +230,14 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
         }
     }
 
-    private static void runCommand(MinecraftServer server, String command) {
+    private static void runCommand(final MinecraftServer server, final String command) {
         server.getCommands()
                 .performPrefixedCommand(
                         server.createCommandSourceStack().withSuppressedOutput(), command);
     }
 
-    private static void assertClientMayFly(ClientGameTestContext context, boolean expected) {
+    private static void assertClientMayFly(
+            final ClientGameTestContext context, final boolean expected) {
         context.runOnClient(
                 client -> {
                     if (client.player.getAbilities().mayfly != expected) {
@@ -249,7 +250,7 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
     }
 
     private static void assertClientInfiniteMaterials(
-            ClientGameTestContext context, boolean expected, String when) {
+            final ClientGameTestContext context, final boolean expected, final String when) {
         context.runOnClient(
                 client -> {
                     if (client.player.hasInfiniteMaterials() != expected) {
@@ -263,15 +264,15 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
                 });
     }
 
-    private static void selectClientSlot(ClientGameTestContext context, int slot) {
+    private static void selectClientSlot(final ClientGameTestContext context, final int slot) {
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(slot));
     }
 
     private static void assertSelectedClientItem(
-            ClientGameTestContext context,
-            net.minecraft.world.item.Item item,
-            int slot,
-            int count) {
+            final ClientGameTestContext context,
+            final net.minecraft.world.item.Item item,
+            final int slot,
+            final int count) {
         context.runOnClient(
                 client -> {
                     if (client.player.getInventory().getSelectedSlot() != slot
@@ -283,27 +284,28 @@ public final class BrainageServerUtilsClientGameTest implements FabricClientGame
                 });
     }
 
-    private static ServerPlayer player(MinecraftServer server) {
+    private static ServerPlayer player(final MinecraftServer server) {
         return server.getPlayerList().getPlayers().getFirst();
     }
 
-    private static ItemStack named(net.minecraft.world.item.Item item, int count, String label) {
-        ItemStack stack = new ItemStack(item, count);
+    private static ItemStack named(
+            final net.minecraft.world.item.Item item, final int count, final String label) {
+        final ItemStack stack = new ItemStack(item, count);
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(label));
         return stack;
     }
 
     private record RuleSnapshot(Map<GameRule<Boolean>, Boolean> values) {
-        static RuleSnapshot capture(GameRules rules) {
-            Map<GameRule<Boolean>, Boolean> values = new HashMap<>();
+        static RuleSnapshot capture(final GameRules rules) {
+            final Map<GameRule<Boolean>, Boolean> values = new HashMap<>();
             for (GameRule<Boolean> rule : ModGameRules.REGISTERED) {
                 values.put(rule, rules.get(rule));
             }
             return new RuleSnapshot(values);
         }
 
-        void restore(MinecraftServer server) {
-            values.forEach((rule, value) -> server.getGameRules().set(rule, value, server));
+        void restore(final MinecraftServer server) {
+            this.values.forEach((rule, value) -> server.getGameRules().set(rule, value, server));
         }
     }
 }

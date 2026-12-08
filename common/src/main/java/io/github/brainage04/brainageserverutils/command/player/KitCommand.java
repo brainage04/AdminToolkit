@@ -54,19 +54,19 @@ public final class KitCommand {
 
         private final Supplier<List<ItemStack>> contents;
 
-        Kit(Supplier<List<ItemStack>> contents) {
+        Kit(final Supplier<List<ItemStack>> contents) {
             this.contents = contents;
         }
 
         String commandName() {
-            return name().toLowerCase(Locale.ROOT);
+            return this.name().toLowerCase(Locale.ROOT);
         }
     }
 
     private KitCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root =
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        final LiteralArgumentBuilder<CommandSourceStack> root =
                 Commands.literal("kit")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
         for (Kit kit : Kit.values()) {
@@ -77,11 +77,12 @@ public final class KitCommand {
         dispatcher.register(root);
     }
 
-    private static int execute(CommandSourceStack source, Collection<ServerPlayer> targets, Kit kit)
+    private static int execute(
+            final CommandSourceStack source, final Collection<ServerPlayer> targets, final Kit kit)
             throws CommandSyntaxException {
-        HolderLookup.RegistryLookup<Enchantment> enchantments =
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        List<List<Identifier>> rankings = MaxEnchantCommand.loadRankings(enchantments);
+        final List<List<Identifier>> rankings = MaxEnchantCommand.loadRankings(enchantments);
         for (ServerPlayer player : targets) {
             for (ItemStack stack : kit.contents.get()) {
                 if (stack.isDamageableItem()) {
@@ -97,12 +98,12 @@ public final class KitCommand {
         return targets.size();
     }
 
-    private static List<ItemStack> stacks(Item... items) {
+    private static List<ItemStack> stacks(final Item... items) {
         return Stream.of(items).map(ItemStack::new).toList();
     }
 
     private static ItemStack fireworks() {
-        ItemStack stack =
+        final ItemStack stack =
                 new ItemStack(
                         Items.FIREWORK_ROCKET, Items.FIREWORK_ROCKET.getDefaultMaxStackSize());
         stack.set(DataComponents.FIREWORKS, new Fireworks(3, List.of()));

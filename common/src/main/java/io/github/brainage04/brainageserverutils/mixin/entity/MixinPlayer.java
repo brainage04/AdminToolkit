@@ -14,7 +14,7 @@ public abstract class MixinPlayer {
             method = "onEnchantmentPerformed(Lnet/minecraft/world/item/ItemStack;I)V",
             at = @At("HEAD"),
             argsOnly = true)
-    private int onEnchantmentPerformed$waiveCost(int enchantmentCost) {
+    private int onEnchantmentPerformed$waiveCost(final int enchantmentCost) {
         return RuleChecks.isEnabledFor((Player) (Object) this, ModGameRules.FREE_ENCHANTING)
                 ? 0
                 : enchantmentCost;

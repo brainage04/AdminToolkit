@@ -20,11 +20,12 @@ public abstract class MixinItemCooldowns {
             method = "addCooldown(Lnet/minecraft/resources/Identifier;I)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void addCooldown$injected(Identifier cooldownGroup, int time, CallbackInfo ci) {
+    private void addCooldown$injected(
+            final Identifier cooldownGroup, final int time, final CallbackInfo ci) {
         if (!((Object) this instanceof ServerItemCooldowns)) {
             return;
         }
-        ServerPlayer player = ((ServerItemCooldownsAccessor) this).getPlayer();
+        final ServerPlayer player = ((ServerItemCooldownsAccessor) this).getPlayer();
         if (RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_ITEM_COOLDOWNS)) {
             player.connection.send(new ClientboundCooldownPacket(cooldownGroup, 0));
             ci.cancel();

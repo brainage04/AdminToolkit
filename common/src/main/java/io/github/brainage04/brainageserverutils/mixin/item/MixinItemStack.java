@@ -23,7 +23,8 @@ public abstract class MixinItemStack {
             method = "consume(ILnet/minecraft/world/entity/LivingEntity;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void consume$injected(int amount, LivingEntity entity, CallbackInfo ci) {
+    private void consume$injected(
+            final int amount, final LivingEntity entity, final CallbackInfo ci) {
         if (this.getItem() instanceof BucketItem) {
             return;
         }

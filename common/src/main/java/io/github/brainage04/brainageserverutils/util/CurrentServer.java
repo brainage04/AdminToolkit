@@ -11,11 +11,11 @@ public final class CurrentServer {
         return server;
     }
 
-    public static void onServerStarting(MinecraftServer startingServer) {
+    public static void onServerStarting(final MinecraftServer startingServer) {
         server = startingServer;
     }
 
-    public static void onServerStopped(MinecraftServer stoppedServer) {
+    public static void onServerStopped(final MinecraftServer stoppedServer) {
         if (server == stoppedServer) {
             server = null;
         }

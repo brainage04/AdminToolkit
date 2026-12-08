@@ -19,7 +19,7 @@ public abstract class MixinServerCommonPacketListenerImpl {
                     "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
             at = @At("HEAD"),
             argsOnly = true)
-    private Packet<?> send$showAbilities(Packet<?> packet) {
+    private Packet<?> send$showAbilities(final Packet<?> packet) {
         if (packet instanceof ClientboundPlayerAbilitiesPacket abilities
                 && (Object) this instanceof ServerGamePacketListenerImpl game) {
             return ((ShownAbilities) game.player).brainageserverutils$showAbilities(abilities);

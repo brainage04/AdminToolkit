@@ -23,11 +23,11 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
     @Shadow @Final private DataSlot cost;
 
     private MixinAnvilMenu(
-            MenuType<?> menuType,
-            int containerId,
-            Inventory inventory,
-            ContainerLevelAccess access,
-            ItemCombinerMenuSlotDefinition itemInputSlots) {
+            final MenuType<?> menuType,
+            final int containerId,
+            final Inventory inventory,
+            final ContainerLevelAccess access,
+            final ItemCombinerMenuSlotDefinition itemInputSlots) {
         super(menuType, containerId, inventory, access, itemInputSlots);
     }
 
@@ -36,7 +36,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
             at = @At("HEAD"),
             cancellable = true)
     private void mayPickup$waiveLevelRequirement(
-            Player player, boolean hasItem, CallbackInfoReturnable<Boolean> cir) {
+            final Player player, final boolean hasItem, final CallbackInfoReturnable<Boolean> cir) {
         if (RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING)) {
             cir.setReturnValue(this.cost.get() > 0);
         }
@@ -50,7 +50,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;giveExperienceLevels(I)V"))
-    private void onTake$waiveCost(Player player, int levels) {
+    private void onTake$waiveCost(final Player player, final int levels) {
         if (!RuleChecks.isEnabledFor(player, ModGameRules.FREE_ENCHANTING)) {
             player.giveExperienceLevels(levels);
         }
@@ -69,7 +69,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"),
             require = 1)
-    private boolean createResult$capCost(Player player) {
+    private boolean createResult$capCost(final Player player) {
         if (this.cost.get() >= ModGameRules.TOO_EXPENSIVE_ANVIL_COST
                 && this.inputSlots.getItem(0).getCount() == 1
                 && RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_TOO_EXPENSIVE)) {
