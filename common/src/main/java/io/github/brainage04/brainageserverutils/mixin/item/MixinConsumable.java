@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Consumable.class)
 public class MixinConsumable {
     @Inject(method = "consumeTicks()I", at = @At("HEAD"), cancellable = true)
-    private void consumeTicks$injected(CallbackInfoReturnable<Integer> cir) {
-        MinecraftServer server = CurrentServer.get();
-        if (server != null && server.getGameRules().get(ModGameRules.INSTANT_CONSUME)) {
+    private void consumeTicks$injected(final CallbackInfoReturnable<Integer> cir) {
+        final MinecraftServer server = CurrentServer.get();
+        if (server != null && server.getGameRules().get(ModGameRules.instantConsume)) {
             cir.setReturnValue(1);
         }
     }

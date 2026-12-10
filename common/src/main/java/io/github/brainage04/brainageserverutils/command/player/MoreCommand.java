@@ -16,17 +16,18 @@ public final class MoreCommand {
     private static final SimpleCommandExceptionType NOTHING_HELD =
             new SimpleCommandExceptionType(Component.literal("No target is holding an item"));
 
-    private MoreCommand() {
-    }
+    private MoreCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(PlayerTargets.command("more", MoreCommand::execute));
     }
 
-    private static int execute(CommandSourceStack source, Collection<ServerPlayer> targets) throws CommandSyntaxException {
-        List<ServerPlayer> filled = new ArrayList<>();
+    private static int execute(
+            final CommandSourceStack source, final Collection<ServerPlayer> targets)
+            throws CommandSyntaxException {
+        final List<ServerPlayer> filled = new ArrayList<>();
         for (ServerPlayer player : targets) {
-            ItemStack stack = player.getMainHandItem();
+            final ItemStack stack = player.getMainHandItem();
             if (!stack.isEmpty()) {
                 stack.setCount(stack.getMaxStackSize());
                 filled.add(player);

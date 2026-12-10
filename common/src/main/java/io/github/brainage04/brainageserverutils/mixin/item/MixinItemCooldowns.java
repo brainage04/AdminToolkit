@@ -14,15 +14,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemCooldowns.class)
 public abstract class MixinItemCooldowns {
-    /// Clients start ender pearl, wind charge and similar cooldowns themselves when using the item, so a zero-length
-    /// cooldown is sent back to clear that prediction.
-    @Inject(method = "addCooldown(Lnet/minecraft/resources/Identifier;I)V", at = @At("HEAD"), cancellable = true)
-    private void addCooldown$injected(Identifier cooldownGroup, int time, CallbackInfo ci) {
+    /// Clients start ender pearl, wind charge and similar cooldowns themselves when using the item,
+    /// so a zero-length cooldown is sent back to clear that prediction.
+    @Inject(
+            method = "addCooldown(Lnet/minecraft/resources/Identifier;I)V",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void addCooldown$injected(
+            final Identifier cooldownGroup, final int time, final CallbackInfo ci) {
         if (!((Object) this instanceof ServerItemCooldowns)) {
             return;
         }
-        ServerPlayer player = ((ServerItemCooldownsAccessor) this).getPlayer();
-        if (RuleChecks.isEnabledFor(player, ModGameRules.DISABLE_ITEM_COOLDOWNS)) {
+        final ServerPlayer player = ((ServerItemCooldownsMixin) this).getPlayer();
+        if (RuleChecks.isEnabledFor(player, ModGameRules.disableItemCooldowns)) {
             player.connection.send(new ClientboundCooldownPacket(cooldownGroup, 0));
             ci.cancel();
         }

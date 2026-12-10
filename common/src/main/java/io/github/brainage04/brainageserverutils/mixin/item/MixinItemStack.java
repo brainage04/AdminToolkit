@@ -22,15 +22,15 @@ public abstract class MixinItemStack {
     @Inject(
             method = "consume(ILnet/minecraft/world/entity/LivingEntity;)V",
             at = @At("HEAD"),
-            cancellable = true
-    )
-    private void consume$injected(int amount, LivingEntity entity, CallbackInfo ci) {
+            cancellable = true)
+    private void consume$injected(
+            final int amount, final LivingEntity entity, final CallbackInfo ci) {
         if (this.getItem() instanceof BucketItem) {
             return;
         }
 
         if (!(entity.level() instanceof ServerLevel level)
-                || !level.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {
+                || !level.getGameRules().get(ModGameRules.disableItemDecrement)) {
             return;
         }
 

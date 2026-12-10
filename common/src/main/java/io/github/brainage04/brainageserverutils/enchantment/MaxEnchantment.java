@@ -15,51 +15,56 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public final class MaxEnchantment {
-    private MaxEnchantment() {
-    }
+    private MaxEnchantment() {}
 
-    public record Conflict(Holder.Reference<Enchantment> skipped, Holder.Reference<Enchantment> chosen, boolean decided) {
-    }
+    public record Conflict(
+            Holder.Reference<Enchantment> skipped,
+            Holder.Reference<Enchantment> chosen,
+            boolean decided) {}
 
     public record Result(
             List<Holder.Reference<Enchantment>> applied,
             List<Conflict> conflicts,
-            List<Holder.Reference<Enchantment>> inapplicable
-    ) {
-    }
+            List<Holder.Reference<Enchantment>> inapplicable) {}
 
-    private record Rank(int ranking, int position) {
-    }
+    private record Rank(int ranking, int position) {}
 
     public static Result apply(
-            ItemStack stack,
-            HolderLookup.RegistryLookup<Enchantment> enchantments,
-            List<List<Identifier>> rankings,
-            List<Holder.Reference<Enchantment>> preferred
-    ) {
-        Map<Identifier, Rank> ranks = new HashMap<>();
+            final ItemStack stack,
+            final HolderLookup.RegistryLookup<Enchantment> enchantments,
+            final List<List<Identifier>> rankings,
+            final List<Holder.Reference<Enchantment>> preferred) {
+        final Map<Identifier, Rank> ranks = new HashMap<>();
         for (int ranking = 0; ranking < rankings.size(); ranking++) {
-            List<Identifier> entries = rankings.get(ranking);
+            final List<Identifier> entries = rankings.get(ranking);
             for (int position = 0; position < entries.size(); position++) {
                 ranks.putIfAbsent(entries.get(position), new Rank(ranking, position));
             }
         }
-        List<Identifier> preferredIds = preferred.stream().map(holder -> holder.key().identifier()).toList();
+        final List<Identifier> preferredIds =
+                preferred.stream().map(holder -> holder.key().identifier()).toList();
 
-        Comparator<Holder.Reference<Enchantment>> order = Comparator
-                .comparingInt((Holder.Reference<Enchantment> holder) -> tier(holder, preferredIds, ranks))
-                .thenComparingInt(holder -> position(holder, preferredIds, ranks))
-                .thenComparingInt(holder -> ranking(holder, ranks))
-                .thenComparing(holder -> holder.key().identifier().toString());
+        final Comparator<Holder.Reference<Enchantment>> order =
+                Comparator.comparingInt(
+                                (Holder.Reference<Enchantment> holder) ->
+                                        tier(holder, preferredIds, ranks))
+                        .thenComparingInt(holder -> position(holder, preferredIds, ranks))
+                        .thenComparingInt(holder -> ranking(holder, ranks))
+                        .thenComparing(holder -> holder.key().identifier().toString());
 
-        List<Holder.Reference<Enchantment>> candidates = enchantments.listElements()
-                .filter(holder -> holder.value().canEnchant(stack))
-                .filter(holder -> !holder.is(EnchantmentTags.CURSE) || preferredIds.contains(holder.key().identifier()))
-                .sorted(order)
-                .toList();
+        final List<Holder.Reference<Enchantment>> candidates =
+                enchantments
+                        .listElements()
+                        .filter(holder -> holder.value().canEnchant(stack))
+                        .filter(
+                                holder ->
+                                        !holder.is(EnchantmentTags.CURSE)
+                                                || preferredIds.contains(holder.key().identifier()))
+                        .sorted(order)
+                        .toList();
 
-        List<Holder.Reference<Enchantment>> applied = new ArrayList<>();
-        List<Conflict> conflicts = new ArrayList<>();
+        final List<Holder.Reference<Enchantment>> applied = new ArrayList<>();
+        final List<Conflict> conflicts = new ArrayList<>();
         for (Holder.Reference<Enchantment> candidate : candidates) {
             Holder.Reference<Enchantment> blocker = null;
             for (Holder.Reference<Enchantment> chosen : applied) {
@@ -71,58 +76,70 @@ public final class MaxEnchantment {
             if (blocker == null) {
                 applied.add(candidate);
             } else {
-                conflicts.add(new Conflict(candidate, blocker, decided(candidate, blocker, preferredIds, ranks)));
+                conflicts.add(
+                        new Conflict(
+                                candidate,
+                                blocker,
+                                decided(candidate, blocker, preferredIds, ranks)));
             }
         }
 
         if (!applied.isEmpty()) {
-            ItemEnchantments.Mutable result = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+            final ItemEnchantments.Mutable result =
+                    new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
             for (Holder<Enchantment> enchantment : applied) {
                 result.set(enchantment, enchantment.value().getMaxLevel());
             }
             EnchantmentHelper.setEnchantments(stack, result.toImmutable());
         }
 
-        List<Holder.Reference<Enchantment>> inapplicable = preferred.stream()
-                .filter(holder -> !holder.value().canEnchant(stack))
-                .toList();
+        final List<Holder.Reference<Enchantment>> inapplicable =
+                preferred.stream().filter(holder -> !holder.value().canEnchant(stack)).toList();
         return new Result(List.copyOf(applied), List.copyOf(conflicts), inapplicable);
     }
 
-    private static int tier(Holder.Reference<Enchantment> holder, List<Identifier> preferredIds, Map<Identifier, Rank> ranks) {
-        Identifier id = holder.key().identifier();
+    private static int tier(
+            final Holder.Reference<Enchantment> holder,
+            final List<Identifier> preferredIds,
+            final Map<Identifier, Rank> ranks) {
+        final Identifier id = holder.key().identifier();
         if (preferredIds.contains(id)) {
             return 0;
         }
         return ranks.containsKey(id) ? 1 : 2;
     }
 
-    private static int position(Holder.Reference<Enchantment> holder, List<Identifier> preferredIds, Map<Identifier, Rank> ranks) {
-        Identifier id = holder.key().identifier();
-        int preferredIndex = preferredIds.indexOf(id);
+    private static int position(
+            final Holder.Reference<Enchantment> holder,
+            final List<Identifier> preferredIds,
+            final Map<Identifier, Rank> ranks) {
+        final Identifier id = holder.key().identifier();
+        final int preferredIndex = preferredIds.indexOf(id);
         if (preferredIndex >= 0) {
             return preferredIndex;
         }
-        Rank rank = ranks.get(id);
+        final Rank rank = ranks.get(id);
         return rank == null ? 0 : rank.position();
     }
 
-    private static int ranking(Holder.Reference<Enchantment> holder, Map<Identifier, Rank> ranks) {
-        Rank rank = ranks.get(holder.key().identifier());
+    private static int ranking(
+            final Holder.Reference<Enchantment> holder, final Map<Identifier, Rank> ranks) {
+        final Rank rank = ranks.get(holder.key().identifier());
         return rank == null ? 0 : rank.ranking();
     }
 
     private static boolean decided(
-            Holder.Reference<Enchantment> skipped,
-            Holder.Reference<Enchantment> chosen,
-            List<Identifier> preferredIds,
-            Map<Identifier, Rank> ranks
-    ) {
+            final Holder.Reference<Enchantment> skipped,
+            final Holder.Reference<Enchantment> chosen,
+            final List<Identifier> preferredIds,
+            final Map<Identifier, Rank> ranks) {
         if (preferredIds.contains(chosen.key().identifier())) {
             return true;
         }
-        Rank skippedRank = ranks.get(skipped.key().identifier());
-        Rank chosenRank = ranks.get(chosen.key().identifier());
-        return skippedRank != null && chosenRank != null && skippedRank.ranking() == chosenRank.ranking();
+        final Rank skippedRank = ranks.get(skipped.key().identifier());
+        final Rank chosenRank = ranks.get(chosen.key().identifier());
+        return skippedRank != null
+                && chosenRank != null
+                && skippedRank.ranking() == chosenRank.ranking();
     }
 }

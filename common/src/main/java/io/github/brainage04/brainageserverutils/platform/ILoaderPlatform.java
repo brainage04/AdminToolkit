@@ -2,7 +2,7 @@ package io.github.brainage04.brainageserverutils.platform;
 
 import java.nio.file.Path;
 
-public interface LoaderPlatform {
+public interface ILoaderPlatform {
     Path configDirectory();
 
     void registerGameRules();

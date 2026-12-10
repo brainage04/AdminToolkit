@@ -3,7 +3,7 @@ package io.github.brainage04.brainageserverutils.fabric;
 import io.github.brainage04.brainageserverutils.BrainageServerUtils;
 import io.github.brainage04.brainageserverutils.command.core.ModCommands;
 import io.github.brainage04.brainageserverutils.gamerule.ModGameRules;
-import io.github.brainage04.brainageserverutils.platform.LoaderPlatform;
+import io.github.brainage04.brainageserverutils.platform.ILoaderPlatform;
 import io.github.brainage04.brainageserverutils.util.CurrentServer;
 import java.nio.file.Path;
 import net.fabricmc.api.ModInitializer;
@@ -14,7 +14,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
 
-public final class BrainageServerUtilsFabric implements ModInitializer, LoaderPlatform {
+public final class BrainageServerUtilsFabric implements ModInitializer, ILoaderPlatform {
     @Override
     public void onInitialize() {
         BrainageServerUtils.initialize(this);
@@ -27,15 +27,20 @@ public final class BrainageServerUtilsFabric implements ModInitializer, LoaderPl
 
     @Override
     public void registerGameRules() {
-        ModGameRules.initialize(name -> GameRuleBuilder.forBoolean(false)
-                .category(GameRuleCategory.PLAYER)
-                .buildAndRegister(Identifier.fromNamespaceAndPath(BrainageServerUtils.MOD_ID, name)));
+        ModGameRules.initialize(
+                name ->
+                        GameRuleBuilder.forBoolean(false)
+                                .category(GameRuleCategory.PLAYER)
+                                .buildAndRegister(
+                                        Identifier.fromNamespaceAndPath(
+                                                BrainageServerUtils.MOD_ID, name)));
     }
 
     @Override
     public void registerCommands() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
-                ModCommands.initialize(dispatcher, buildContext));
+        CommandRegistrationCallback.EVENT.register(
+                (dispatcher, buildContext, environment) ->
+                        ModCommands.initialize(dispatcher, buildContext));
     }
 
     @Override

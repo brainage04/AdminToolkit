@@ -13,14 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractArrow.class)
 public abstract class MixinAbstractArrow {
-    @Shadow
-    public AbstractArrow.Pickup pickup;
+    @Shadow public AbstractArrow.Pickup pickup;
 
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
-    private void onSetOwner(Entity entity, CallbackInfo ci) {
+    private void setOwner$disallowPickup(final Entity entity, final CallbackInfo ci) {
         if (entity instanceof Player player
                 && player.level() instanceof ServerLevel serverLevel
-                && serverLevel.getGameRules().get(ModGameRules.DISABLE_ITEM_DECREMENT)) {
+                && serverLevel.getGameRules().get(ModGameRules.disableItemDecrement)) {
             this.pickup = AbstractArrow.Pickup.DISALLOWED;
         }
     }

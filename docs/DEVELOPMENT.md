@@ -1,12 +1,16 @@
 # Development
 
+This page covers only what differs from [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md).
+
+The GameTests use BrainageLib's test fixtures (`brainagelib-gametest`), which are not on Maven Central. `ci_prepare_siblings` in `gradle.properties` makes CI clone BrainageLib at commit `8961983d3b6fab6a61a46f6c9b0fe2d82953c800` (the 1.3.0 line, as `brainagelib_version` says) beside the checkout, as `../BrainageLib`, and publish it to its local repo. A local build needs the same:
+
 ```shell
-./gradlew --no-daemon build runAllGameTests
+git clone https://github.com/brainage04/BrainageLib.git ../BrainageLib
+git -C ../BrainageLib checkout 8961983d3b6fab6a61a46f6c9b0fe2d82953c800
+../BrainageLib/gradlew -p ../BrainageLib publishAllPublicationsToLocalRepository
 ```
 
 Production GameTests validate entrypoint initialization, gameplay mixins, and commands on each loader. The shared GameTest bodies live in `common/src/gametest` and are compiled into each loader's GameTest source set.
-
-On Thomas's hosts, run Gradle through `heavy` as described in the workspace `AGENTS.md`. The client-options property above prevents copying personal Prism settings into a client test run.
 
 ## Rankings-file recovery
 

@@ -32,37 +32,48 @@ public final class MaxEnchantCommand {
     private static final SimpleCommandExceptionType NOTHING_ENCHANTED =
             new SimpleCommandExceptionType(Component.literal("No held item could be enchanted"));
 
-    private MaxEnchantCommand() {
-    }
+    private MaxEnchantCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+    public static void initialize(
+            final CommandDispatcher<CommandSourceStack> dispatcher,
+            final CommandBuildContext buildContext) {
         RequiredArgumentBuilder<CommandSourceStack, ?> preferences = null;
         for (int count = MAX_PREFERENCES; count >= 1; count--) {
-            int preferenceCount = count;
-            RequiredArgumentBuilder<CommandSourceStack, ?> preference = Commands
-                    .argument(preferenceArgument(count), ResourceArgument.resource(buildContext, Registries.ENCHANTMENT))
-                    .executes(context -> execute(
-                            context.getSource(),
-                            EntityArgument.getPlayers(context, PlayerTargets.ARGUMENT),
-                            preferences(context, preferenceCount)
-                    ));
+            final int preferenceCount = count;
+            final RequiredArgumentBuilder<CommandSourceStack, ?> preference =
+                    Commands.argument(
+                                    preferenceArgument(count),
+                                    ResourceArgument.resource(buildContext, Registries.ENCHANTMENT))
+                            .executes(
+                                    context ->
+                                            execute(
+                                                    context.getSource(),
+                                                    EntityArgument.getPlayers(
+                                                            context, PlayerTargets.ARGUMENT),
+                                                    preferences(context, preferenceCount)));
             if (preferences != null) {
                 preference.then(preferences);
             }
             preferences = preference;
         }
 
-        dispatcher.register(PlayerTargets.command("maxenchant", (source, targets) -> execute(source, targets, List.of()))
-                .then(Commands.argument(PlayerTargets.ARGUMENT, EntityArgument.players()).then(preferences)));
+        dispatcher.register(
+                PlayerTargets.command(
+                                "maxenchant",
+                                (source, targets) -> execute(source, targets, List.of()))
+                        .then(
+                                Commands.argument(PlayerTargets.ARGUMENT, EntityArgument.players())
+                                        .then(preferences)));
     }
 
-    private static String preferenceArgument(int index) {
+    private static String preferenceArgument(final int index) {
         return "preference" + index;
     }
 
-    private static List<Holder.Reference<Enchantment>> preferences(CommandContext<CommandSourceStack> context, int count)
+    private static List<Holder.Reference<Enchantment>> preferences(
+            final CommandContext<CommandSourceStack> context, final int count)
             throws CommandSyntaxException {
-        List<Holder.Reference<Enchantment>> preferences = new ArrayList<>(count);
+        final List<Holder.Reference<Enchantment>> preferences = new ArrayList<>(count);
         for (int index = 1; index <= count; index++) {
             preferences.add(ResourceArgument.getEnchantment(context, preferenceArgument(index)));
         }
@@ -70,26 +81,37 @@ public final class MaxEnchantCommand {
     }
 
     private static int execute(
-            CommandSourceStack source,
-            Collection<ServerPlayer> targets,
-            List<Holder.Reference<Enchantment>> preferred
-    ) throws CommandSyntaxException {
-        HolderLookup.RegistryLookup<Enchantment> enchantments = source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        List<List<Identifier>> rankings = loadRankings(enchantments);
+            final CommandSourceStack source,
+            final Collection<ServerPlayer> targets,
+            final List<Holder.Reference<Enchantment>> preferred)
+            throws CommandSyntaxException {
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
+                source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        final List<List<Identifier>> rankings = loadRankings(enchantments);
         int enchanted = 0;
         for (ServerPlayer player : targets) {
-            ItemStack stack = player.getMainHandItem();
+            final ItemStack stack = player.getMainHandItem();
             if (stack.isEmpty()) {
-                source.sendFailure(Component.empty().append(player.getDisplayName()).append(" is not holding an item"));
+                source.sendFailure(
+                        Component.empty()
+                                .append(player.getDisplayName())
+                                .append(" is not holding an item"));
                 continue;
             }
-            MaxEnchantment.Result result = MaxEnchantment.apply(stack, enchantments, rankings, preferred);
+            final MaxEnchantment.Result result =
+                    MaxEnchantment.apply(stack, enchantments, rankings, preferred);
             for (Holder.Reference<Enchantment> inapplicable : result.inapplicable()) {
-                source.sendFailure(Component.empty().append(inapplicable.value().description())
-                        .append(" cannot be applied to ").append(stack.getDisplayName()));
+                source.sendFailure(
+                        Component.empty()
+                                .append(inapplicable.value().description())
+                                .append(" cannot be applied to ")
+                                .append(stack.getDisplayName()));
             }
             if (result.applied().isEmpty()) {
-                source.sendFailure(Component.empty().append(stack.getDisplayName()).append(" cannot be enchanted"));
+                source.sendFailure(
+                        Component.empty()
+                                .append(stack.getDisplayName())
+                                .append(" cannot be enchanted"));
                 continue;
             }
             enchanted++;
@@ -106,30 +128,41 @@ public final class MaxEnchantCommand {
         return enchanted;
     }
 
-    static List<List<Identifier>> loadRankings(HolderLookup.RegistryLookup<Enchantment> enchantments)
+    static List<List<Identifier>> loadRankings(
+            final HolderLookup.RegistryLookup<Enchantment> enchantments)
             throws CommandSyntaxException {
-        List<List<Identifier>> rankings;
+        final List<List<Identifier>> rankings;
         try {
             rankings = EnchantmentRankings.load();
         } catch (EnchantmentRankings.InvalidConfigException exception) {
-            throw new SimpleCommandExceptionType(Component.literal(exception.getMessage())).create();
+            throw new SimpleCommandExceptionType(Component.literal(exception.getMessage()))
+                    .create();
         }
         for (List<Identifier> ranking : rankings) {
             for (Identifier id : ranking) {
                 if (enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id)).isEmpty()) {
-                    throw new SimpleCommandExceptionType(Component.literal(
-                            EnchantmentRankings.FILE_NAME + " lists unknown enchantment " + id)).create();
+                    throw new SimpleCommandExceptionType(
+                                    Component.literal(
+                                            EnchantmentRankings.FILE_NAME
+                                                    + " lists unknown enchantment "
+                                                    + id))
+                            .create();
                 }
             }
         }
         return rankings;
     }
 
-    private static Component describeApplied(ServerPlayer player, ItemStack stack, MaxEnchantment.Result result) {
-        MutableComponent message = Component.literal("Enchanted ").append(stack.getDisplayName())
-                .append(" held by ").append(player.getDisplayName()).append(": ");
+    private static Component describeApplied(
+            final ServerPlayer player, final ItemStack stack, final MaxEnchantment.Result result) {
+        final MutableComponent message =
+                Component.literal("Enchanted ")
+                        .append(stack.getDisplayName())
+                        .append(" held by ")
+                        .append(player.getDisplayName())
+                        .append(": ");
         for (int index = 0; index < result.applied().size(); index++) {
-            Holder.Reference<Enchantment> enchantment = result.applied().get(index);
+            final Holder.Reference<Enchantment> enchantment = result.applied().get(index);
             if (index > 0) {
                 message.append(", ");
             }
@@ -138,14 +171,17 @@ public final class MaxEnchantCommand {
         return message;
     }
 
-    private static Component describeUndecided(MaxEnchantment.Conflict conflict) {
+    private static Component describeUndecided(final MaxEnchantment.Conflict conflict) {
         return Component.literal("No ranking decides between ")
                 .append(conflict.chosen().value().description())
                 .append(" and ")
                 .append(conflict.skipped().value().description())
                 .append("; kept ")
                 .append(conflict.chosen().value().description())
-                .append(". To prefer the other, pass " + conflict.skipped().key().identifier()
-                        + " after the targets or add a ranking to config/" + EnchantmentRankings.FILE_NAME);
+                .append(
+                        ". To prefer the other, pass "
+                                + conflict.skipped().key().identifier()
+                                + " after the targets or add a ranking to config/"
+                                + EnchantmentRankings.FILE_NAME);
     }
 }

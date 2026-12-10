@@ -6,72 +6,86 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class BrainageServerUtilsGameTest {
     @GameTest
-    public void itemAndConsumptionRulesChangeRuntimeBehavior(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::itemAndConsumptionRulesChangeRuntimeBehavior);
+    public void itemAndConsumptionRulesChangeRuntimeBehavior(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::itemAndConsumptionRulesChangeRuntimeBehavior);
     }
 
     @GameTest
-    public void durabilityRulePreventsItemDamage(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::durabilityRulePreventsItemDamage);
+    public void durabilityRulePreventsItemDamage(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::durabilityRulePreventsItemDamage);
     }
 
     @GameTest
-    public void bucketRulePreservesSourceWithoutDuplicatingResults(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::bucketRulePreservesSourceWithoutDuplicatingResults);
+    public void bucketRulePreservesSourceWithoutDuplicatingResults(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::bucketRulePreservesSourceWithoutDuplicatingResults);
     }
 
     @GameTest
-    public void preservedAmmunitionCannotBePickedUp(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::preservedAmmunitionCannotBePickedUp);
+    public void preservedAmmunitionCannotBePickedUp(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::preservedAmmunitionCannotBePickedUp);
     }
 
     @GameTest
-    public void scoreboardTracksHealthDeathsAndPlayerKills(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::scoreboardTracksHealthDeathsAndPlayerKills);
+    public void scoreboardTracksHealthDeathsAndPlayerKills(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::scoreboardTracksHealthDeathsAndPlayerKills);
     }
 
     @GameTest
-    public void maxEnchantResolvesConflictsByPreference(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::maxEnchantResolvesConflictsByPreference);
+    public void maxEnchantResolvesConflictsByPreference(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::maxEnchantResolvesConflictsByPreference);
     }
 
     @GameTest
-    public void hungerAndCooldownRulesAffectPlayers(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::hungerAndCooldownRulesAffectPlayers);
+    public void hungerAndCooldownRulesAffectPlayers(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::hungerAndCooldownRulesAffectPlayers);
     }
 
     @GameTest
-    public void enchantingRulesWaiveLevelCostsAndCap(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::enchantingRulesWaiveLevelCostsAndCap);
+    public void enchantingRulesWaiveLevelCostsAndCap(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::enchantingRulesWaiveLevelCostsAndCap);
     }
 
     @GameTest
-    public void playerCommandsAffectTheirTargets(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::playerCommandsAffectTheirTargets);
+    public void playerCommandsAffectTheirTargets(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::playerCommandsAffectTheirTargets);
     }
 
     @GameTest
-    public void flightAndEnchantingAbilitiesFollowMenuAndGameMode(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::flightAndEnchantingAbilitiesFollowMenuAndGameMode);
+    public void flightAndEnchantingAbilitiesFollowMenuAndGameMode(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::flightAndEnchantingAbilitiesFollowMenuAndGameMode);
     }
 
     @GameTest
-    public void rankingsReloadAndRejectInvalidConfiguration(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::rankingsReloadAndRejectInvalidConfiguration);
+    public void rankingsReloadAndRejectInvalidConfiguration(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::rankingsReloadAndRejectInvalidConfiguration);
     }
 
     @GameTest
-    public void rankingsFromPreviousVersionLoad(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::rankingsFromPreviousVersionLoad);
+    public void rankingsFromPreviousVersionLoad(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::rankingsFromPreviousVersionLoad);
     }
 
     @GameTest
-    public void defaultRankingsKeepPreviousFormat(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::defaultRankingsKeepPreviousFormat);
+    public void defaultRankingsKeepPreviousFormat(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::defaultRankingsKeepPreviousFormat);
     }
 
     @GameTest
-    public void unreadableRankingsAreNotOverwritten(GameTestHelper helper) {
-        ServerUtilsGameTests.runIsolated(helper, ServerUtilsGameTests::unreadableRankingsAreNotOverwritten);
+    public void unreadableRankingsAreNotOverwritten(final GameTestHelper helper) {
+        ServerUtilsGameTests.runIsolated(
+                helper, ServerUtilsGameTests::unreadableRankingsAreNotOverwritten);
     }
 }
