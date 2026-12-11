@@ -10,7 +10,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-/// Each function has a matching `data/admintoolkit/test_instance/<name>.json`.
 @EventBusSubscriber(modid = AdminToolkit.MOD_ID)
 public final class AdminToolkitGameTest {
     private static final Map<String, Consumer<GameTestHelper>> TESTS =
