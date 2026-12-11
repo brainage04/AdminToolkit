@@ -1,0 +1,10 @@
+{
+  "gamerule.admintoolkit.disable_durability": "Disable Durability",
+  "gamerule.admintoolkit.disable_item_decrement": "Disable Item Decrement",
+  "gamerule.admintoolkit.disable_bucket_decrement": "Disable Bucket Decrement",
+  "gamerule.admintoolkit.instant_consume": "Instant Consumption",
+  "gamerule.admintoolkit.disable_hunger": "Disable Hunger",
+  "gamerule.admintoolkit.free_enchanting": "Free Enchanting",
+  "gamerule.admintoolkit.disable_too_expensive": "Disable Too Expensive",
+  "gamerule.admintoolkit.disable_item_cooldowns": "Disable Item Cooldowns"
+}

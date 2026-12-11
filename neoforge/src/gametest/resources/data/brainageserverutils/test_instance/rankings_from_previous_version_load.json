@@ -1,7 +1,0 @@
-{
-  "environment": "minecraft:default",
-  "structure": "minecraftmodconventions:empty",
-  "max_ticks": 20,
-  "type": "minecraft:function",
-  "function": "brainageserverutils:rankings_from_previous_version_load"
-}

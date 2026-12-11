@@ -1,7 +1,0 @@
-{
-  "environment": "minecraft:default",
-  "structure": "minecraftmodconventions:empty",
-  "max_ticks": 20,
-  "type": "minecraft:function",
-  "function": "brainageserverutils:enchanting_rules_waive_level_costs_and_cap"
-}

@@ -71,9 +71,9 @@ g.save(SRC / 'gear-frame-zero-16.png')
 skinface = face(load('supplied-skin'))
 im = scale(g)
 im.alpha_composite(scale(skinface), (8,8))
-save('BrainageServerUtils', 'brainage-server-utils', im, 'Historical vanilla gear frame 16x16 doubled behind supplied skin face 8x8 doubled; centered 32x32.', 'Mojang Alpha a1.0.4 jar retained misc/gear.png + misc/gearmiddle.png; supplied skin; provenance.json')
+save('AdminToolkit', 'admin-toolkit', im, 'Historical vanilla gear frame 16x16 doubled behind supplied skin face 8x8 doubled; centered 32x32.', 'Mojang Alpha a1.0.4 jar retained misc/gear.png + misc/gearmiddle.png; supplied skin; provenance.json')
 # Shipped icon (owner rule 2026-10-02: square, 512 or 1024 px): the 32x32 composition enlarged 16x with NEAREST.
-scale(im, 16).save(ROOT / 'brainage-server-utils-512.png')
+scale(im, 16).save(ROOT / 'admin-toolkit-512.png')
 
 info = canvas(16)
 d = ImageDraw.Draw(info)

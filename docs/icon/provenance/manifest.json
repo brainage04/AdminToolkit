@@ -9,9 +9,9 @@
       "notes": "Luck 16x16 content doubled behind FULL 8x10 villager face plus nose, doubled and centered; final 32x32."
     },
     {
-      "project": "BrainageServerUtils",
+      "project": "AdminToolkit",
       "label": "Historical vanilla gear frame 16x16 doubled behind supplied skin face 8x8 doubled; centered 32x32.",
-      "path": "pixel/brainage-server-utils.png",
+      "path": "pixel/admin-toolkit.png",
       "method": "Pillow deterministic native-pixel composition",
       "source": "Mojang Alpha a1.0.4 jar retained misc/gear.png + misc/gearmiddle.png; supplied skin; provenance.json",
       "notes": "Historical vanilla gear frame 16x16 doubled behind supplied skin face 8x8 doubled; centered 32x32."

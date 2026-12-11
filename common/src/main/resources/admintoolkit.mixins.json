@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "io.github.brainage04.admintoolkit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "entity.MixinAbstractArrow",
+    "entity.MixinFoodData",
+    "entity.MixinPlayer",
+    "entity.MixinServerPlayer",
+    "inventory.MixinAnvilMenu",
+    "inventory.MixinEnchantmentMenu",
+    "item.MixinBlocksAttacks",
+    "item.MixinConsumable",
+    "item.MixinEnchantmentHelper",
+    "item.MixinItemCooldowns",
+    "item.MixinItemStack",
+    "item.MixinItemUtils",
+    "item.ServerItemCooldownsMixin",
+    "network.MixinServerCommonPacketListenerImpl"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

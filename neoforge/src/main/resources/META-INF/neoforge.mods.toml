@@ -1,36 +1,36 @@
 modLoader="javafml"
 loaderVersion="[11,)"
 license="MIT"
-issueTrackerURL="https://github.com/brainage04/BrainageServerUtils/issues"
+issueTrackerURL="https://github.com/brainage04/AdminToolkit/issues"
 
 [[mods]]
-modId="brainageserverutils"
+modId="admintoolkit"
 version="${version}"
-displayName="Brainage Server Utils"
-iconFile="assets/brainageserverutils/icon.png"
+displayName="AdminToolkit"
+iconFile="assets/admintoolkit/icon.png"
 logoBlur=false
 description="Server-side gameplay utilities and configurable interactions."
 authors="brainage04"
-displayURL="https://github.com/brainage04/BrainageServerUtils"
+displayURL="https://github.com/brainage04/AdminToolkit"
 
 [[mixins]]
-config="brainageserverutils.mixins.json"
+config="admintoolkit.mixins.json"
 
-[[dependencies.brainageserverutils]]
+[[dependencies.admintoolkit]]
 modId="neoforge"
 type="required"
 versionRange="[${neoforge_version},)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.brainageserverutils]]
+[[dependencies.admintoolkit]]
 modId="minecraft"
 type="required"
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.brainageserverutils]]
+[[dependencies.admintoolkit]]
 modId="brainagelib"
 type="required"
 versionRange="[${brainagelib_version},)"

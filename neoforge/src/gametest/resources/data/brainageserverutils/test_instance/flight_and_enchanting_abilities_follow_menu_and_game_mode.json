@@ -1,7 +1,0 @@
-{
-  "environment": "minecraft:default",
-  "structure": "minecraftmodconventions:empty",
-  "max_ticks": 20,
-  "type": "minecraft:function",
-  "function": "brainageserverutils:flight_and_enchanting_abilities_follow_menu_and_game_mode"
-}

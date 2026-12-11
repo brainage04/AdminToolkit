@@ -3,14 +3,14 @@
   "id": "${mod_id}-gametest",
   "version": "${mod_version}",
   "name": "${mod_name} Game Tests",
-  "icon": "assets/brainageserverutils/icon.png",
+  "icon": "assets/admintoolkit/icon.png",
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "io.github.brainage04.brainageserverutils.BrainageServerUtilsGameTest"
+      "io.github.brainage04.admintoolkit.AdminToolkitGameTest"
     ],
     "fabric-client-gametest": [
-      "io.github.brainage04.brainageserverutils.BrainageServerUtilsClientGameTest"
+      "io.github.brainage04.admintoolkit.AdminToolkitClientGameTest"
     ]
   }
 }
