@@ -1,6 +1,6 @@
 # AdminToolkit
 
-AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that adds utility gamerules, kits and commands.
+AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that adds kits, utility commands and config toggles for durability, hunger, enchanting and more.
 
 ## Features
 
