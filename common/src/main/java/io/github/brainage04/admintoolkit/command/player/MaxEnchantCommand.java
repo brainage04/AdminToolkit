@@ -132,6 +132,10 @@ public final class MaxEnchantCommand {
     static List<List<Identifier>> loadRankings(
             final HolderLookup.RegistryLookup<Enchantment> enchantments)
             throws CommandSyntaxException {
+        final String loadFailure = AdminToolkitConfigManager.loadFailure();
+        if (loadFailure != null) {
+            throw new SimpleCommandExceptionType(Component.literal(loadFailure)).create();
+        }
         final List<List<Identifier>> rankings = EnchantmentRankings.current();
         for (List<Identifier> ranking : rankings) {
             for (Identifier id : ranking) {

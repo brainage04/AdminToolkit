@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.item;
 
 import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
-import io.github.brainage04.admintoolkit.config.RuleChecks;
+import io.github.brainage04.admintoolkit.config.ToggleChecks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +26,7 @@ public abstract class MixinBlocksAttacks {
             final ItemStack blockingWith,
             final CallbackInfo ci) {
         if (user instanceof Player player
-                && RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_ITEM_COOLDOWNS)) {
+                && ToggleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_ITEM_COOLDOWNS)) {
             ci.cancel();
         }
     }

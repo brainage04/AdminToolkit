@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.entity;
 
 import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
-import io.github.brainage04.admintoolkit.config.RuleChecks;
+import io.github.brainage04.admintoolkit.config.ToggleChecks;
 import io.github.brainage04.admintoolkit.util.IShownAbilities;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -81,12 +81,12 @@ public abstract class MixinServerPlayer implements IShownAbilities {
         if (player.getAbilities().instabuild) {
             return true;
         }
-        if (!RuleChecks.isEnabledFor(player, EnumConfigToggle.FREE_ENCHANTING)) {
+        if (!ToggleChecks.isEnabledFor(player, EnumConfigToggle.FREE_ENCHANTING)) {
             return false;
         }
         final AbstractContainerMenu menu = player.containerMenu;
         return menu instanceof EnchantmentMenu
                 || menu instanceof AnvilMenu anvil
-                        && anvil.getCost() < RuleChecks.TOO_EXPENSIVE_ANVIL_COST;
+                        && anvil.getCost() < ToggleChecks.TOO_EXPENSIVE_ANVIL_COST;
     }
 }

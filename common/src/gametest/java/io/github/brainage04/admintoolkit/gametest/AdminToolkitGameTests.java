@@ -61,6 +61,8 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public final class AdminToolkitGameTests {
+    private static final String RANKINGS_SMITE_FIRST_JSON =
+            "\"enchantment_rankings\":[[\"minecraft:smite\",\"minecraft:sharpness\"]]";
     private static final Map<ServerPlayer, GameTestPlayer> JOINED_PLAYERS = new IdentityHashMap<>();
 
     private AdminToolkitGameTests() {}
@@ -105,9 +107,9 @@ public final class AdminToolkitGameTests {
                     2, apples.getCount(), "Expected disabled item decrement to preserve the stack");
 
             setRule(helper, EnumConfigToggle.INSTANT_CONSUME, false);
-            assertTrue(consumable.consumeTicks() > 1, "Expected vanilla consumption duration");
+            assertTrue(apples.getUseDuration(user) > 1, "Expected vanilla consumption duration");
             setRule(helper, EnumConfigToggle.INSTANT_CONSUME, true);
-            assertEquals(1, consumable.consumeTicks(), "Expected one-tick consumption");
+            assertEquals(1, apples.getUseDuration(user), "Expected one-tick consumption");
         } finally {
             resetRules(helper);
         }
@@ -827,22 +829,59 @@ public final class AdminToolkitGameTests {
                                 && !AdminToolkitConfigManager.isEnabled(
                                         EnumConfigToggle.INSTANT_CONSUME),
                         "Expected a rejected file to keep the toggles: " + invalid);
-                assertEquals(
-                        5,
-                        maxEnchantedSwordLevel(helper, server, source, Enchantments.SMITE),
+                assertTrue(
+                        AdminToolkitConfigManager.config()
+                                .enchantmentRankings()
+                                .equals(List.of(List.of("minecraft:smite", "minecraft:sharpness"))),
                         "Expected a rejected file to keep the rankings: " + invalid);
+                assertUnenchanted(
+                        server, source, "Expected a failed load to stop /maxenchant: " + invalid);
                 run(server, source, "admintoolkit config instant_consume enable");
                 assertTrue(
                         readFile(file).equals(invalid),
                         "Expected a rejected file not to be overwritten: " + invalid);
                 run(server, source, "admintoolkit config instant_consume disable");
             }
+
+            Files.writeString(
+                    file, "{\"enchantment_rankings\":[[\"minecraft:not_an_enchantment\"]]}");
+            run(server, source, "admintoolkit config reload");
+            assertTrue(
+                    AdminToolkitConfigManager.loadFailure() == null,
+                    "Expected a well-formed file with an unknown ID to load");
+            assertUnenchanted(server, source, "Expected unknown IDs not to change the held item");
+
+            Files.writeString(file, "{");
+            AdminToolkitConfigManager.initialize(AdminToolkitConfigManager.directory());
+            assertTrue(
+                    AdminToolkitConfigManager.loadFailure() != null,
+                    "Expected an unreadable file at start to be reported");
+            assertUnenchanted(
+                    server, source, "Expected an unreadable file to leave the held item unchanged");
+            assertTrue(readFile(file).equals("{"), "Expected the unreadable file to be kept");
+            Files.writeString(file, "{" + RANKINGS_SMITE_FIRST_JSON + "}");
+            run(server, source, "admintoolkit config reload");
+            assertTrue(
+                    AdminToolkitConfigManager.loadFailure() == null,
+                    "Expected a good reload to clear the failure");
+            assertEquals(
+                    5,
+                    maxEnchantedSwordLevel(helper, server, source, Enchantments.SMITE),
+                    "Expected /maxenchant to work again after a good reload");
         } catch (IOException exception) {
             throw new AssertionError("Could not edit the test config file", exception);
         } finally {
             removePlayer(player);
         }
         helper.succeed();
+    }
+
+    private static void assertUnenchanted(
+            final MinecraftServer server, final CommandSourceStack source, final String message) {
+        final ServerPlayer player = source.getPlayer();
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+        run(server, source, "maxenchant");
+        assertTrue(!player.getMainHandItem().isEnchanted(), message);
     }
 
     private static int maxEnchantedSwordLevel(

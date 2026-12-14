@@ -112,6 +112,11 @@ class AdminToolkitConfigManagerTest {
 
             assertFalse(AdminToolkitConfigManager.initialize(this.directory), invalid);
 
+            final String failure = AdminToolkitConfigManager.loadFailure();
+            assertTrue(
+                    failure != null && failure.startsWith(AdminToolkitConfigManager.FILE_NAME),
+                    invalid);
+
             assertEquals(EnchantmentRankings.defaults(), EnchantmentRankings.current(), invalid);
             assertFalse(
                     AdminToolkitConfigManager.set(EnumConfigToggle.INSTANT_CONSUME, true), invalid);
@@ -119,6 +124,19 @@ class AdminToolkitConfigManagerTest {
                     AdminToolkitConfigManager.isEnabled(EnumConfigToggle.INSTANT_CONSUME), invalid);
             assertEquals(invalid, Files.readString(this.file()));
         }
+    }
+
+    @Test
+    void goodReloadClearsTheLoadFailure() throws IOException {
+        Files.writeString(this.file(), "{");
+        AdminToolkitConfigManager.initialize(this.directory);
+        assertTrue(AdminToolkitConfigManager.loadFailure() != null);
+
+        Files.writeString(this.file(), "{" + RANKINGS_SMITE_FIRST + "}");
+
+        assertTrue(AdminToolkitConfigManager.reload());
+        assertEquals(null, AdminToolkitConfigManager.loadFailure());
+        assertTrue(AdminToolkitConfigManager.set(EnumConfigToggle.INSTANT_CONSUME, true));
     }
 
     @Test
@@ -144,6 +162,7 @@ class AdminToolkitConfigManagerTest {
             Files.writeString(this.file(), invalid);
 
             assertFalse(AdminToolkitConfigManager.reload(), invalid);
+            assertTrue(AdminToolkitConfigManager.loadFailure() != null, invalid);
 
             assertTrue(
                     AdminToolkitConfigManager.isEnabled(EnumConfigToggle.DISABLE_HUNGER), invalid);

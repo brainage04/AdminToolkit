@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.entity;
 
 import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
-import io.github.brainage04.admintoolkit.config.RuleChecks;
+import io.github.brainage04.admintoolkit.config.ToggleChecks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -18,7 +18,7 @@ public abstract class MixinAbstractArrow {
     @Inject(method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
     private void setOwner$disallowPickup(final Entity entity, final CallbackInfo ci) {
         if (entity instanceof Player player
-                && RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_ITEM_DECREMENT)) {
+                && ToggleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_ITEM_DECREMENT)) {
             this.pickup = AbstractArrow.Pickup.DISALLOWED;
         }
     }

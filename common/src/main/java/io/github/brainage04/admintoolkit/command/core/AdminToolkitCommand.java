@@ -91,6 +91,10 @@ public final class AdminToolkitCommand {
     }
 
     private static int showAll(final CommandSourceStack source) {
+        final String loadFailure = AdminToolkitConfigManager.loadFailure();
+        if (loadFailure != null) {
+            FEEDBACK.failure(source, "%s. The values shown are not from the file.", loadFailure);
+        }
         for (EnumConfigToggle toggle : EnumConfigToggle.values()) {
             show(source, toggle);
         }
@@ -122,7 +126,16 @@ public final class AdminToolkitCommand {
 
     private static int set(
             final CommandSourceStack source, final EnumConfigToggle toggle, final boolean enabled) {
+        final String loadFailure = AdminToolkitConfigManager.loadFailure();
         if (!AdminToolkitConfigManager.set(toggle, enabled)) {
+            if (loadFailure != null) {
+                return FEEDBACK.failure(
+                        source,
+                        "%s is %s for this session only. %s, so the file was not overwritten.",
+                        toggle.key(),
+                        state(enabled),
+                        loadFailure);
+            }
             return FEEDBACK.failure(
                     source,
                     "%s is %s for this session, but %s could not be saved.",
@@ -137,8 +150,8 @@ public final class AdminToolkitCommand {
         if (!AdminToolkitConfigManager.reload()) {
             return FEEDBACK.failure(
                     source,
-                    "Could not reload %s, see the server log. The current settings were kept.",
-                    AdminToolkitConfigManager.FILE_NAME);
+                    "%s. The current settings were kept.",
+                    AdminToolkitConfigManager.loadFailure());
         }
         return FEEDBACK.success(source, "Reloaded %s.", false, AdminToolkitConfigManager.FILE_NAME);
     }

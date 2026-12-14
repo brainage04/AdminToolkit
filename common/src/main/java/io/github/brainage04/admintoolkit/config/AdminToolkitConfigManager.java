@@ -1,8 +1,12 @@
 package io.github.brainage04.admintoolkit.config;
 
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.brainagelib.storage.ConfigFile;
 import io.github.brainage04.brainagelib.storage.JsonFile;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 /// Owns `admintoolkit.json`. A file that fails to load keeps the values in effect and is not
@@ -13,6 +17,7 @@ public final class AdminToolkitConfigManager {
 
     private static volatile ConfigFile<AdminToolkitConfig> file;
     private static volatile Path directory;
+    private static volatile String loadFailure;
 
     private AdminToolkitConfigManager() {}
 
@@ -31,6 +36,7 @@ public final class AdminToolkitConfigManager {
         file = created;
         directory = configDirectory;
         final JsonFile.LoadResult<AdminToolkitConfig> result = created.loadOrCreate();
+        loadFailure = result.failed() ? describeFailure(configDirectory) : null;
         return !result.failed();
     }
 
@@ -62,6 +68,26 @@ public final class AdminToolkitConfigManager {
 
     /// Returns whether the file loaded. When it did not, the values in effect are unchanged.
     public static boolean reload() {
-        return file.reload();
+        final boolean loaded = file.reload();
+        loadFailure = loaded ? null : describeFailure(directory);
+        return loaded;
+    }
+
+    /// Why the file could not be loaded, or null while it is loaded. The values in effect are then
+    /// the defaults or the last loaded ones, and the file is not overwritten.
+    public static String loadFailure() {
+        return loadFailure;
+    }
+
+    private static String describeFailure(final Path configDirectory) {
+        final String reason;
+        try {
+            AdminToolkitConfigJson.decode(
+                    JsonParser.parseString(Files.readString(configDirectory.resolve(FILE_NAME))));
+            reason = "could not be read";
+        } catch (JsonParseException | IOException exception) {
+            return FILE_NAME + " could not be loaded: " + exception.getMessage();
+        }
+        return FILE_NAME + " " + reason;
     }
 }

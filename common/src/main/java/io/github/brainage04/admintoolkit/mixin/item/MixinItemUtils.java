@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.item;
 
 import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
-import io.github.brainage04.admintoolkit.config.RuleChecks;
+import io.github.brainage04.admintoolkit.config.ToggleChecks;
 import io.github.brainage04.admintoolkit.util.PlayerUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -21,7 +21,7 @@ public class MixinItemUtils {
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
     private static boolean createFilledResult$injected(final Player player) {
-        if (!RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_BUCKET_DECREMENT)) {
+        if (!ToggleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_BUCKET_DECREMENT)) {
             return player.hasInfiniteMaterials();
         }
 

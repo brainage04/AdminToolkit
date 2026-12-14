@@ -2,7 +2,7 @@ package io.github.brainage04.admintoolkit;
 
 import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
 import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
-import io.github.brainage04.admintoolkit.config.RuleChecks;
+import io.github.brainage04.admintoolkit.config.ToggleChecks;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import java.io.IOException;
@@ -180,7 +180,7 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
         final ServerPlayer player = player(server);
         final ItemStack goldenApple = player.getInventory().getItem(INSTANT_CONSUMPTION_SLOT);
         final Consumable consumable = goldenApple.get(DataComponents.CONSUMABLE);
-        if (consumable == null || consumable.consumeTicks() != 1) {
+        if (consumable == null || goldenApple.getUseDuration(player) != 1) {
             throw new AssertionError(
                     "Expected instant_consume to make golden apples consume in one tick.");
         }
@@ -210,7 +210,7 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
             sword.setDamageValue(slot == 0 ? 100 : 0);
             anvil.getSlot(slot).set(sword);
         }
-        if (anvil.getCost() < RuleChecks.TOO_EXPENSIVE_ANVIL_COST) {
+        if (anvil.getCost() < ToggleChecks.TOO_EXPENSIVE_ANVIL_COST) {
             throw new AssertionError(
                     "Expected the anvil fixture to cost at least 40 levels, found "
                             + anvil.getCost()
@@ -223,7 +223,7 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
         AdminToolkitConfigManager.set(EnumConfigToggle.DISABLE_TOO_EXPENSIVE, true);
         final AnvilMenu anvil = (AnvilMenu) player.containerMenu;
         anvil.slotsChanged(anvil.getSlot(0).container);
-        if (anvil.getCost() != RuleChecks.TOO_EXPENSIVE_ANVIL_COST - 1) {
+        if (anvil.getCost() != ToggleChecks.TOO_EXPENSIVE_ANVIL_COST - 1) {
             throw new AssertionError(
                     "Expected disable_too_expensive to cap the anvil cost at 39, found "
                             + anvil.getCost()

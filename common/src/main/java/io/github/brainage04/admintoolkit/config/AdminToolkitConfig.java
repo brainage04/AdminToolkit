@@ -2,8 +2,7 @@ package io.github.brainage04.admintoolkit.config;
 
 import java.util.List;
 
-/// The document in `admintoolkit.json`. Toggles are one bit each in a volatile mask, so reading one
-/// on any thread allocates nothing and sees the latest command or reload.
+/// The document in `admintoolkit.json`. Toggles are one bit each in a volatile mask.
 public final class AdminToolkitConfig {
     private volatile int enabledToggles;
     private final List<List<String>> enchantmentRankings;

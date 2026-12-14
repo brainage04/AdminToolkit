@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.item;
 
 import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
-import io.github.brainage04.admintoolkit.config.RuleChecks;
+import io.github.brainage04.admintoolkit.config.ToggleChecks;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +26,7 @@ public abstract class MixinItemCooldowns {
             return;
         }
         final ServerPlayer player = ((ServerItemCooldownsMixin) this).getPlayer();
-        if (RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_ITEM_COOLDOWNS)) {
+        if (ToggleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_ITEM_COOLDOWNS)) {
             player.connection.send(new ClientboundCooldownPacket(cooldownGroup, 0));
             ci.cancel();
         }
