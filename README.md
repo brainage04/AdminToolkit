@@ -1,11 +1,11 @@
 # AdminToolkit
 
-AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that adds utility gamerules, kits and commands, and clients do not need to install it.
+AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that adds utility gamerules, kits and commands.
 
 ## Features
 
-- **Custom gamerules**: gamerules for durability, consumption, hunger, enchanting and cooldowns, all disabled by default and listed under Config
-- **Free enchanting on vanilla clients**: unmodified clients only let a player click an enchanting-table option they can afford, so while `free_enchanting` is on the server tells the client the player has creative-style infinite materials while an enchanting table, or an anvil whose result can be taken, is open, and nothing changes on the server. An anvil costing 40 levels or more (unless `disable_too_expensive` caps it) drops the override so the client still shows "Too Expensive!", and ability changes made while a menu is open, such as `/fly`, keep it
+- **Custom gamerules**: gamerules for durability, consumption, hunger, enchanting and cooldowns, all disabled by default and listed under Commands
+- **Free enchanting on vanilla clients**: with `free_enchanting` on, unmodified clients can click any enchanting-table option and take any anvil result, and an anvil costing 40 levels or more still shows "Too Expensive!" unless `disable_too_expensive` caps it
 - **Kits**: unbreakable equipment kits, enchanted as by `/maxenchant`
 - **Player utility commands**: `/maxenchant`, `/heal`, `/fly`, `/more` and the setup commands
 - **Objectives**: Health, Deaths and Kills objectives
@@ -30,23 +30,16 @@ All commands require game master permission (level 2), and `[targets]` defaults 
 - `/more [targets]` - fills each target's held stack to its maximum stack size
 - `/setupgamerules <survival|sandbox>` - applies the server's preferred vanilla gamerules, where `survival` keeps vanilla damage and turns every rule below off, and `sandbox` turns every rule below on and disables fall, fire, drowning and freezing damage
 - `/setupscoreboard` - creates and displays Health, Deaths and Kills objectives
+- `/gamerule admintoolkit:disable_durability` - prevents durability damage to item stacks
+- `/gamerule admintoolkit:disable_item_decrement` - prevents ordinary item and ammunition consumption, and fired arrows cannot be picked up, preventing duplication
+- `/gamerule admintoolkit:disable_bucket_decrement` - preserves the source bucket when creating a filled bucket result
+- `/gamerule admintoolkit:instant_consume` - reduces food, drink and other consumable use time to one tick
+- `/gamerule admintoolkit:disable_hunger` - keeps hunger full and stops saturation from draining
+- `/gamerule admintoolkit:free_enchanting` - enchanting tables and anvils cost no levels and have no level requirement, and lapis and anvil materials are still used
+- `/gamerule admintoolkit:disable_too_expensive` - anvil costs of 40 levels or more are capped at 39 instead of showing "Too Expensive!", and stacked inputs are still refused
+- `/gamerule admintoolkit:disable_item_cooldowns` - removes item cooldowns (ender pearls, wind charges, chorus fruit, goat horns and similar), and shields can no longer be disabled by axes
 
 ## Config
-
-All custom gamerules are disabled by default.
-
-- `admintoolkit:disable_durability` - prevents durability damage to item stacks
-- `admintoolkit:disable_item_decrement` - prevents ordinary item and ammunition consumption, and fired arrows cannot be picked up, preventing duplication
-- `admintoolkit:disable_bucket_decrement` - preserves the source bucket when creating a filled bucket result
-- `admintoolkit:instant_consume` - reduces food, drink and other consumable use time to one tick
-- `admintoolkit:disable_hunger` - keeps hunger full and stops saturation from draining
-- `admintoolkit:free_enchanting` - enchanting tables and anvils cost no levels and have no level requirement, and lapis and anvil materials are still used
-- `admintoolkit:disable_too_expensive` - anvil costs of 40 levels or more are capped at 39 instead of showing "Too Expensive!", and stacked inputs are still refused
-- `admintoolkit:disable_item_cooldowns` - removes item cooldowns (ender pearls, wind charges, chorus fruit, goat horns and similar), and shields can no longer be disabled by axes
-
-```text
-/gamerule admintoolkit:disable_durability true
-```
 
 `config/admintoolkit.json` holds the enchantment rankings. Each ranking lists enchantments from most to least preferred, and an enchantment may appear in only one ranking. The file is created with these defaults and re-read on every use, so edits apply without a restart:
 
