@@ -33,6 +33,6 @@ side="BOTH"
 [[dependencies.admintoolkit]]
 modId="brainagelib"
 type="required"
-versionRange="[${brainagelib_version},)"
+versionRange="[${brainagelib_version},3.0.0)"
 ordering="AFTER"
 side="SERVER"
