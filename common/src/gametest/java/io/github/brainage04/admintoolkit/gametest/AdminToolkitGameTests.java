@@ -1,14 +1,17 @@
 package io.github.brainage04.admintoolkit.gametest;
 
 import com.mojang.authlib.GameProfile;
+import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
 import io.github.brainage04.admintoolkit.config.EnchantmentRankings;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
 import io.github.brainage04.admintoolkit.enchantment.MaxEnchantment;
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
 import io.github.brainage04.admintoolkit.util.IShownAbilities;
 import io.github.brainage04.brainagelib.gametest.GameTestPlayer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,14 +65,26 @@ public final class AdminToolkitGameTests {
 
     private AdminToolkitGameTests() {}
 
+    /// Runs a test against a throwaway config directory, so a test never writes the server's own
+    /// `admintoolkit.json`, and puts the vanilla gamerules back afterwards.
     public static void runIsolated(
             final GameTestHelper helper, final Consumer<GameTestHelper> test) {
         final MinecraftServer server = helper.getLevel().getServer();
         final GameRules original = server.getGameRules().copy(helper.getLevel().enabledFeatures());
+        final Path serverConfigDirectory = AdminToolkitConfigManager.directory();
+        final Path testConfigDirectory;
+        try {
+            testConfigDirectory = Files.createTempDirectory("admintoolkit-gametest");
+        } catch (IOException exception) {
+            throw new AssertionError("Could not create a test config directory", exception);
+        }
+        AdminToolkitConfigManager.initialize(testConfigDirectory);
         try {
             test.accept(helper);
         } finally {
+            AdminToolkitConfigManager.initialize(serverConfigDirectory);
             server.getGameRules().setAll(original, server);
+            deleteDirectory(testConfigDirectory);
         }
     }
 
@@ -81,17 +96,17 @@ public final class AdminToolkitGameTests {
         final Consumable consumable = apples.get(DataComponents.CONSUMABLE);
         assertTrue(consumable != null, "Expected apples to have a consumable component");
         try {
-            setRule(helper, ModGameRules.disableItemDecrement, false);
+            setRule(helper, EnumConfigToggle.DISABLE_ITEM_DECREMENT, false);
             apples.consume(1, user);
             assertEquals(2, apples.getCount(), "Expected vanilla item consumption");
-            setRule(helper, ModGameRules.disableItemDecrement, true);
+            setRule(helper, EnumConfigToggle.DISABLE_ITEM_DECREMENT, true);
             apples.consume(1, user);
             assertEquals(
                     2, apples.getCount(), "Expected disabled item decrement to preserve the stack");
 
-            setRule(helper, ModGameRules.instantConsume, false);
+            setRule(helper, EnumConfigToggle.INSTANT_CONSUME, false);
             assertTrue(consumable.consumeTicks() > 1, "Expected vanilla consumption duration");
-            setRule(helper, ModGameRules.instantConsume, true);
+            setRule(helper, EnumConfigToggle.INSTANT_CONSUME, true);
             assertEquals(1, consumable.consumeTicks(), "Expected one-tick consumption");
         } finally {
             resetRules(helper);
@@ -110,7 +125,7 @@ public final class AdminToolkitGameTests {
         user.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
         user.setItemSlot(EquipmentSlot.CHEST, chestplate);
         try {
-            setRule(helper, ModGameRules.disableDurability, true);
+            setRule(helper, EnumConfigToggle.DISABLE_DURABILITY, true);
             pickaxe.hurtAndBreak(5, user, EquipmentSlot.MAINHAND);
             chestplate.hurtAndBreak(5, user, EquipmentSlot.CHEST);
             assertEquals(
@@ -122,7 +137,7 @@ public final class AdminToolkitGameTests {
                     chestplate.getDamageValue(),
                     "Expected disable_durability to preserve the worn armour");
 
-            setRule(helper, ModGameRules.disableDurability, false);
+            setRule(helper, EnumConfigToggle.DISABLE_DURABILITY, false);
             pickaxe.hurtAndBreak(5, user, EquipmentSlot.MAINHAND);
             chestplate.hurtAndBreak(5, user, EquipmentSlot.CHEST);
             assertEquals(
@@ -145,8 +160,8 @@ public final class AdminToolkitGameTests {
         try {
             assertTrue(!player.hasInfiniteMaterials(), "Expected survival bucket consumption");
             for (boolean preserveItems : List.of(false, true)) {
-                setRule(helper, ModGameRules.disableItemDecrement, preserveItems);
-                setRule(helper, ModGameRules.disableBucketDecrement, false);
+                setRule(helper, EnumConfigToggle.DISABLE_ITEM_DECREMENT, preserveItems);
+                setRule(helper, EnumConfigToggle.DISABLE_BUCKET_DECREMENT, false);
                 player.getInventory().clearContent();
                 ItemStack source = new ItemStack(Items.BUCKET);
                 ItemStack result =
@@ -156,7 +171,7 @@ public final class AdminToolkitGameTests {
                         result.is(Items.WATER_BUCKET) && source.isEmpty(),
                         "Expected only the bucket rule, not the item rule, to preserve a bucket");
 
-                setRule(helper, ModGameRules.disableBucketDecrement, true);
+                setRule(helper, EnumConfigToggle.DISABLE_BUCKET_DECREMENT, true);
                 source = new ItemStack(Items.BUCKET, 2);
                 result =
                         ItemUtils.createFilledResult(
@@ -186,13 +201,13 @@ public final class AdminToolkitGameTests {
             player.getInventory().clearContent();
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 3));
-            setRule(helper, ModGameRules.disableItemDecrement, true);
+            setRule(helper, EnumConfigToggle.DISABLE_ITEM_DECREMENT, true);
             final Arrow preserved = shootArrow(helper, player);
             assertEquals(
                     3,
                     player.getOffhandItem().getCount(),
                     "Expected firing not to consume ammunition");
-            setRule(helper, ModGameRules.disableItemDecrement, false);
+            setRule(helper, EnumConfigToggle.DISABLE_ITEM_DECREMENT, false);
             preserved.setNoPhysics(true);
             preserved.playerTouch(player);
             assertTrue(
@@ -402,13 +417,13 @@ public final class AdminToolkitGameTests {
         final ServerPlayer player = survivalPlayer(helper);
         try {
             player.getFoodData().setFoodLevel(3);
-            setRule(helper, ModGameRules.disableHunger, false);
+            setRule(helper, EnumConfigToggle.DISABLE_HUNGER, false);
             player.getFoodData().tick(player);
             assertEquals(
                     3,
                     player.getFoodData().getFoodLevel(),
                     "Expected hunger to stay low without the rule");
-            setRule(helper, ModGameRules.disableHunger, true);
+            setRule(helper, EnumConfigToggle.DISABLE_HUNGER, true);
             player.getFoodData().setSaturation(5.0F);
             player.getFoodData().addExhaustion(10.0F);
             player.getFoodData().tick(player);
@@ -421,7 +436,7 @@ public final class AdminToolkitGameTests {
                     "Expected hunger disabling to preserve saturation");
 
             final ItemStack pearl = new ItemStack(Items.ENDER_PEARL);
-            setRule(helper, ModGameRules.disableItemCooldowns, true);
+            setRule(helper, EnumConfigToggle.DISABLE_ITEM_COOLDOWNS, true);
             player.getCooldowns().addCooldown(pearl, 20);
             assertTrue(
                     !player.getCooldowns().isOnCooldown(pearl),
@@ -435,7 +450,7 @@ public final class AdminToolkitGameTests {
                     !player.getCooldowns().isOnCooldown(shield),
                     "Expected shields not to be disabled");
 
-            setRule(helper, ModGameRules.disableItemCooldowns, false);
+            setRule(helper, EnumConfigToggle.DISABLE_ITEM_COOLDOWNS, false);
             player.getCooldowns().addCooldown(pearl, 20);
             assertTrue(
                     player.getCooldowns().isOnCooldown(pearl),
@@ -468,7 +483,7 @@ public final class AdminToolkitGameTests {
             assertTrue(
                     !table.clickMenuButton(player, 0),
                     "Expected the level requirement without free_enchanting");
-            setRule(helper, ModGameRules.freeEnchanting, true);
+            setRule(helper, EnumConfigToggle.FREE_ENCHANTING, true);
             assertTrue(
                     table.clickMenuButton(player, 0),
                     "Expected free_enchanting to waive the level requirement");
@@ -493,7 +508,7 @@ public final class AdminToolkitGameTests {
             assertTrue(
                     anvil.getSlot(2).getItem().isEmpty(),
                     "Expected vanilla Too Expensive without the rule");
-            setRule(helper, ModGameRules.disableTooExpensive, true);
+            setRule(helper, EnumConfigToggle.DISABLE_TOO_EXPENSIVE, true);
             anvil.createResult();
             assertTrue(
                     !anvil.getSlot(2).getItem().isEmpty(),
@@ -501,11 +516,11 @@ public final class AdminToolkitGameTests {
             assertEquals(39, anvil.getCost(), "Expected the cost to be capped at 39 levels");
 
             player.setExperienceLevels(0);
-            setRule(helper, ModGameRules.freeEnchanting, false);
+            setRule(helper, EnumConfigToggle.FREE_ENCHANTING, false);
             assertTrue(
                     !anvil.getSlot(2).mayPickup(player),
                     "Expected the anvil to require levels without free_enchanting");
-            setRule(helper, ModGameRules.freeEnchanting, true);
+            setRule(helper, EnumConfigToggle.FREE_ENCHANTING, true);
             assertTrue(
                     anvil.getSlot(2).mayPickup(player),
                     "Expected free_enchanting to waive the anvil level requirement");
@@ -630,9 +645,9 @@ public final class AdminToolkitGameTests {
 
             run(server, source, "setupgamerules sandbox");
             assertTrue(
-                    ModGameRules.registered.stream()
-                            .allMatch(rule -> server.getGameRules().get(rule)),
-                    "Expected the sandbox preset to enable every mod rule");
+                    Arrays.stream(EnumConfigToggle.values())
+                            .allMatch(AdminToolkitConfigManager::isEnabled),
+                    "Expected the sandbox preset to enable every toggle");
             assertTrue(
                     !server.getGameRules().get(GameRules.FALL_DAMAGE),
                     "Expected the sandbox preset to disable fall damage");
@@ -655,9 +670,9 @@ public final class AdminToolkitGameTests {
                     "Expected the common vanilla preset settings");
             run(server, source, "setupgamerules survival");
             assertTrue(
-                    ModGameRules.registered.stream()
-                            .noneMatch(rule -> server.getGameRules().get(rule)),
-                    "Expected the survival preset to disable every mod rule");
+                    Arrays.stream(EnumConfigToggle.values())
+                            .noneMatch(AdminToolkitConfigManager::isEnabled),
+                    "Expected the survival preset to disable every toggle");
             assertTrue(
                     server.getGameRules().get(GameRules.FALL_DAMAGE),
                     "Expected the survival preset to restore fall damage");
@@ -688,7 +703,7 @@ public final class AdminToolkitGameTests {
                     player.getAbilities().pack().mayFly(),
                     "Expected /fly to toggle survival flight on");
             player.getAbilities().flying = true;
-            setRule(helper, ModGameRules.freeEnchanting, true);
+            setRule(helper, EnumConfigToggle.FREE_ENCHANTING, true);
             player.openMenu(
                     new SimpleMenuProvider(
                             (id, inventory, menuPlayer) -> new EnchantmentMenu(id, inventory),
@@ -700,11 +715,11 @@ public final class AdminToolkitGameTests {
                             && shown.isFlying()
                             && !player.getAbilities().instabuild,
                     "Expected the menu override to preserve flight without granting server-side infinite materials");
-            setRule(helper, ModGameRules.freeEnchanting, false);
+            setRule(helper, EnumConfigToggle.FREE_ENCHANTING, false);
             assertTrue(
                     !shownAbilities(player).canInstabuild(),
                     "Expected disabling the rule to drop the menu override");
-            setRule(helper, ModGameRules.freeEnchanting, true);
+            setRule(helper, EnumConfigToggle.FREE_ENCHANTING, true);
             player.closeContainer();
             assertTrue(
                     !shownAbilities(player).canInstabuild(),
@@ -745,293 +760,123 @@ public final class AdminToolkitGameTests {
                         new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
     }
 
-    public static void rankingsReloadAndRejectInvalidConfiguration(final GameTestHelper helper) {
-        final Path path = EnchantmentRankings.path();
-        byte[] original = null;
+    public static void operatorConfigCommandsChangeSettingsAndReload(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerPlayer player = survivalPlayer(helper);
+        final CommandSourceStack source =
+                server.createCommandSourceStack().withEntity(player).withSuppressedOutput();
+        final Path file = AdminToolkitConfigManager.directory().resolve("admintoolkit.json");
         try {
-            original = Files.readAllBytes(path);
-            Files.writeString(
-                    path,
-                    "{\"enchantment_rankings\":[[\"minecraft:smite\",\"minecraft:sharpness\"]]}");
+            run(server, source, "admintoolkit config free_enchanting enable");
             assertTrue(
-                    EnchantmentRankings.load()
-                            .getFirst()
-                            .getFirst()
-                            .equals(Enchantments.SMITE.identifier()),
-                    "Expected edited rankings to load without restarting");
-            final ServerPlayer player = survivalPlayer(helper);
-            try {
-                player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
-                run(
-                        helper.getLevel().getServer(),
-                        helper.getLevel()
-                                .getServer()
-                                .createCommandSourceStack()
-                                .withEntity(player)
-                                .withSuppressedOutput(),
-                        "maxenchant");
-                assertEquals(
-                        5,
-                        level(helper, Enchantments.SMITE, player.getMainHandItem()),
-                        "Expected the command to use edited rankings");
-                Files.writeString(
-                        path, "{\"enchantment_rankings\":[[\"minecraft:not_an_enchantment\"]]}");
-                player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
-                run(
-                        helper.getLevel().getServer(),
-                        helper.getLevel()
-                                .getServer()
-                                .createCommandSourceStack()
-                                .withEntity(player)
-                                .withSuppressedOutput(),
-                        "maxenchant");
-                assertTrue(
-                        !player.getMainHandItem().isEnchanted(),
-                        "Expected unknown IDs not to change the held item");
-            } finally {
-                removePlayer(player);
-            }
+                    AdminToolkitConfigManager.isEnabled(EnumConfigToggle.FREE_ENCHANTING),
+                    "Expected the command to apply at once");
+            assertTrue(
+                    readFile(file).contains("\"free_enchanting\": true"),
+                    "Expected the command to save the setting");
+            run(server, source, "admintoolkit config free_enchanting toggle");
+            assertTrue(
+                    !AdminToolkitConfigManager.isEnabled(EnumConfigToggle.FREE_ENCHANTING),
+                    "Expected toggle to flip the setting");
+            run(server, source, "admintoolkit config instant_consume enable");
+            run(server, source, "admintoolkit config instant_consume disable");
+            assertTrue(
+                    !AdminToolkitConfigManager.isEnabled(EnumConfigToggle.INSTANT_CONSUME),
+                    "Expected disable to turn the setting off");
+
+            run(
+                    server,
+                    source.withPermission(PermissionSet.NO_PERMISSIONS),
+                    "admintoolkit config free_enchanting enable");
+            assertTrue(
+                    !AdminToolkitConfigManager.isEnabled(EnumConfigToggle.FREE_ENCHANTING),
+                    "Expected config commands to need game-master permission");
+            final var help =
+                    server.getCommands()
+                            .getDispatcher()
+                            .parse(
+                                    "admintoolkit help",
+                                    source.withPermission(PermissionSet.NO_PERMISSIONS));
+            assertTrue(
+                    !help.getReader().canRead() && help.getContext().getCommand() != null,
+                    "Expected the help page to be open to everyone");
+
+            Files.writeString(
+                    file,
+                    "{\"enchantment_rankings\":[[\"minecraft:smite\",\"minecraft:sharpness\"]],"
+                            + "\"disable_hunger\":true}");
+            run(server, source, "admintoolkit config reload");
+            assertTrue(
+                    AdminToolkitConfigManager.isEnabled(EnumConfigToggle.DISABLE_HUNGER),
+                    "Expected a reload to apply an edited toggle");
+            assertEquals(
+                    5,
+                    maxEnchantedSwordLevel(helper, server, source, Enchantments.SMITE),
+                    "Expected a reload to apply edited rankings to /maxenchant");
+
             for (String invalid :
                     List.of(
                             "{",
                             "{}",
-                            "{\"enchantment_rankings\":[true]}",
-                            "{\"enchantment_rankings\":[[false]]}",
+                            "{\"enchantment_rankings\":[[\"minecraft:sharpness\"]],\"instant_consume\":1}",
                             "{\"enchantment_rankings\":[[\"minecraft:smite\"],[\"minecraft:smite\"]]}")) {
-                Files.writeString(path, invalid);
-                boolean rejected = false;
-                try {
-                    EnchantmentRankings.load();
-                } catch (EnchantmentRankings.InvalidConfigException expected) {
-                    rejected = true;
-                }
-                assertTrue(rejected, "Expected invalid rankings to be rejected: " + invalid);
-            }
-            Files.delete(path);
-            assertTrue(
-                    EnchantmentRankings.load().equals(EnchantmentRankings.defaults())
-                            && Files.exists(path),
-                    "Expected a missing file to recreate the default rankings");
-        } catch (IOException | EnchantmentRankings.InvalidConfigException exception) {
-            throw new AssertionError(
-                    "Could not exercise the test server's rankings file", exception);
-        } finally {
-            if (original != null) {
-                try {
-                    Files.write(path, original);
-                } catch (IOException exception) {
-                    throw new AssertionError(
-                            "Could not restore the test server's rankings file", exception);
-                }
-            }
-        }
-        helper.succeed();
-    }
-
-    /// A rankings file written by the previous version loads unchanged and keeps its bytes through
-    /// commands and a restart.
-    public static void rankingsFromPreviousVersionLoad(final GameTestHelper helper) {
-        final Path path = EnchantmentRankings.path();
-        byte[] original = null;
-        ServerPlayer player = null;
-        // Exactly the bytes the previous version wrote for a hand-edited file: pretty Gson, no
-        // trailing newline.
-        final String previous =
-                """
-                {
-                  "enchantment_rankings": [
-                    [
-                      "minecraft:smite",
-                      "minecraft:sharpness"
-                    ]
-                  ]
-                }""";
-        try {
-            original = Files.readAllBytes(path);
-            Files.writeString(path, previous);
-            EnchantmentRankings.initialize(path.getParent());
-            final List<List<Identifier>> loaded = EnchantmentRankings.load();
-            assertTrue(
-                    loaded.equals(
-                            List.of(
-                                    List.of(
-                                            Enchantments.SMITE.identifier(),
-                                            Enchantments.SHARPNESS.identifier()))),
-                    "Expected the previous version's rankings to load in order, got " + loaded);
-            player = survivalPlayer(helper);
-            player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
-            run(
-                    helper.getLevel().getServer(),
-                    helper.getLevel()
-                            .getServer()
-                            .createCommandSourceStack()
-                            .withEntity(player)
-                            .withSuppressedOutput(),
-                    "maxenchant");
-            assertEquals(
-                    5,
-                    level(helper, Enchantments.SMITE, player.getMainHandItem()),
-                    "Expected the previous version's rankings to decide the conflict");
-            // The mod start is where BSU writes the file. The server stop has nothing to save.
-            EnchantmentRankings.initialize(path.getParent());
-            EnchantmentRankings.load();
-            assertTrue(
-                    Files.readString(path).equals(previous),
-                    "Expected a loaded rankings file to keep its previous bytes, got:\n"
-                            + Files.readString(path));
-        } catch (IOException | EnchantmentRankings.InvalidConfigException exception) {
-            throw new AssertionError(
-                    "Could not exercise the test server's rankings file", exception);
-        } finally {
-            if (player != null) {
-                removePlayer(player);
-            }
-            restoreRankings(path, original);
-        }
-        helper.succeed();
-    }
-
-    /// The recreated default rankings file matches the previous version's format byte for byte.
-    public static void defaultRankingsKeepPreviousFormat(final GameTestHelper helper) {
-        final Path path = EnchantmentRankings.path();
-        byte[] original = null;
-        // The previous version's default file, captured from a real install: pretty Gson, no
-        // trailing newline.
-        final String expected =
-                """
-                {
-                  "enchantment_rankings": [
-                    [
-                      "minecraft:sharpness",
-                      "minecraft:density",
-                      "minecraft:breach",
-                      "minecraft:smite",
-                      "minecraft:bane_of_arthropods",
-                      "minecraft:impaling"
-                    ],
-                    [
-                      "minecraft:protection",
-                      "minecraft:blast_protection",
-                      "minecraft:fire_protection",
-                      "minecraft:projectile_protection"
-                    ],
-                    [
-                      "minecraft:infinity",
-                      "minecraft:mending"
-                    ],
-                    [
-                      "minecraft:fortune",
-                      "minecraft:silk_touch"
-                    ],
-                    [
-                      "minecraft:multishot",
-                      "minecraft:piercing"
-                    ],
-                    [
-                      "minecraft:depth_strider",
-                      "minecraft:frost_walker"
-                    ],
-                    [
-                      "minecraft:loyalty",
-                      "minecraft:channeling",
-                      "minecraft:riptide"
-                    ]
-                  ]
-                }""";
-        try {
-            original = Files.readAllBytes(path);
-            Files.deleteIfExists(path);
-            EnchantmentRankings.initialize(path.getParent());
-            final String recreated = Files.readString(path);
-            assertTrue(
-                    recreated.equals(expected),
-                    "Expected the recreated defaults to match the previous version's format, got:\n"
-                            + recreated);
-            assertTrue(
-                    EnchantmentRankings.load().equals(EnchantmentRankings.defaults()),
-                    "Expected the recreated defaults to load");
-        } catch (IOException | EnchantmentRankings.InvalidConfigException exception) {
-            throw new AssertionError(
-                    "Could not exercise the test server's rankings file", exception);
-        } finally {
-            restoreRankings(path, original);
-        }
-        helper.succeed();
-    }
-
-    /// An unreadable rankings file is reported and kept byte for byte. Commands change nothing and
-    /// no restart rewrites it.
-    public static void unreadableRankingsAreNotOverwritten(final GameTestHelper helper) {
-        final Path path = EnchantmentRankings.path();
-        byte[] original = null;
-        ServerPlayer player = null;
-        try {
-            original = Files.readAllBytes(path);
-            for (String broken :
-                    List.of(
-                            "{\n  \"enchantment_rankings\": [\n    [\"minecraft:smite\"\n  ]\n}",
-                            "{\"enchantment_rankings\":[[\"minecraft:smite\"],[\"minecraft:smite\"]]}")) {
-                Files.writeString(path, broken);
-                EnchantmentRankings.initialize(path.getParent());
-                assertRankingsRejected("Expected an unreadable file to be rejected: " + broken);
-                player = survivalPlayer(helper);
-                player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
-                run(
-                        helper.getLevel().getServer(),
-                        helper.getLevel()
-                                .getServer()
-                                .createCommandSourceStack()
-                                .withEntity(player)
-                                .withSuppressedOutput(),
-                        "maxenchant");
+                Files.writeString(file, invalid);
+                run(server, source, "admintoolkit config reload");
                 assertTrue(
-                        player.getMainHandItem()
-                                .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
-                                .isEmpty(),
-                        "Expected an unreadable file to leave the held item unchanged");
-                removePlayer(player);
-                player = null;
-                // The mod start is where BSU writes the file. The server stop has nothing to save.
-                EnchantmentRankings.initialize(path.getParent());
-                assertRankingsRejected(
-                        "Expected the file to stay unreadable after a restart: " + broken);
+                        AdminToolkitConfigManager.isEnabled(EnumConfigToggle.DISABLE_HUNGER)
+                                && !AdminToolkitConfigManager.isEnabled(
+                                        EnumConfigToggle.INSTANT_CONSUME),
+                        "Expected a rejected file to keep the toggles: " + invalid);
+                assertEquals(
+                        5,
+                        maxEnchantedSwordLevel(helper, server, source, Enchantments.SMITE),
+                        "Expected a rejected file to keep the rankings: " + invalid);
+                run(server, source, "admintoolkit config instant_consume enable");
                 assertTrue(
-                        Files.readString(path).equals(broken),
-                        "Expected an unreadable file to be kept byte for byte, got:\n"
-                                + Files.readString(path));
+                        readFile(file).equals(invalid),
+                        "Expected a rejected file not to be overwritten: " + invalid);
+                run(server, source, "admintoolkit config instant_consume disable");
             }
         } catch (IOException exception) {
-            throw new AssertionError(
-                    "Could not exercise the test server's rankings file", exception);
+            throw new AssertionError("Could not edit the test config file", exception);
         } finally {
-            if (player != null) {
-                removePlayer(player);
-            }
-            restoreRankings(path, original);
+            removePlayer(player);
         }
         helper.succeed();
     }
 
-    private static void assertRankingsRejected(final String message) {
-        boolean rejected = false;
-        try {
-            EnchantmentRankings.load();
-        } catch (EnchantmentRankings.InvalidConfigException expected) {
-            rejected = true;
-        }
-        assertTrue(rejected, message);
+    private static int maxEnchantedSwordLevel(
+            final GameTestHelper helper,
+            final MinecraftServer server,
+            final CommandSourceStack source,
+            final ResourceKey<Enchantment> enchantment) {
+        final ServerPlayer player = source.getPlayer();
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+        run(server, source, "maxenchant");
+        return level(helper, enchantment, player.getMainHandItem());
     }
 
-    private static void restoreRankings(final Path path, final byte[] original) {
-        if (original == null) {
-            return;
-        }
+    private static String readFile(final Path file) {
         try {
-            Files.write(path, original);
-            EnchantmentRankings.initialize(path.getParent());
+            return Files.readString(file);
         } catch (IOException exception) {
-            throw new AssertionError(
-                    "Could not restore the test server's rankings file", exception);
+            throw new AssertionError("Could not read " + file, exception);
+        }
+    }
+
+    private static void deleteDirectory(final Path directory) {
+        try (var files = Files.walk(directory)) {
+            files.sorted(Comparator.reverseOrder())
+                    .forEach(
+                            path -> {
+                                try {
+                                    Files.delete(path);
+                                } catch (IOException exception) {
+                                    throw new AssertionError("Could not delete " + path, exception);
+                                }
+                            });
+        } catch (IOException exception) {
+            throw new AssertionError("Could not delete " + directory, exception);
         }
     }
 
@@ -1096,10 +941,13 @@ public final class AdminToolkitGameTests {
         server.getGameRules().set(rule, value, server);
     }
 
+    private static void setRule(
+            final GameTestHelper helper, final EnumConfigToggle toggle, final boolean value) {
+        AdminToolkitConfigManager.set(toggle, value);
+    }
+
     private static void resetRules(final GameTestHelper helper) {
-        for (GameRule<Boolean> rule : ModGameRules.registered) {
-            setRule(helper, rule, false);
-        }
+        AdminToolkitConfigManager.setAll(false);
         final MinecraftServer server = helper.getLevel().getServer();
         server.getGameRules().set(GameRules.FALL_DAMAGE, true, server);
     }

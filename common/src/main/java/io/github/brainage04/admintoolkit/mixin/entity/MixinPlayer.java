@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.entity;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
-import io.github.brainage04.admintoolkit.gamerule.RuleChecks;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
+import io.github.brainage04.admintoolkit.config.RuleChecks;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ public abstract class MixinPlayer {
             at = @At("HEAD"),
             argsOnly = true)
     private int onEnchantmentPerformed$waiveCost(final int enchantmentCost) {
-        return RuleChecks.isEnabledFor((Player) (Object) this, ModGameRules.freeEnchanting)
+        return RuleChecks.isEnabledFor((Player) (Object) this, EnumConfigToggle.FREE_ENCHANTING)
                 ? 0
                 : enchantmentCost;
     }

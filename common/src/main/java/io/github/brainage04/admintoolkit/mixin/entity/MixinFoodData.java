@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.entity;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
-import io.github.brainage04.admintoolkit.gamerule.RuleChecks;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
+import io.github.brainage04.admintoolkit.config.RuleChecks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.food.FoodData;
@@ -19,7 +19,7 @@ public abstract class MixinFoodData {
 
     @Inject(method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("HEAD"))
     private void tick$injected(final ServerPlayer player, final CallbackInfo ci) {
-        if (RuleChecks.isEnabledFor(player, ModGameRules.disableHunger)) {
+        if (RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_HUNGER)) {
             this.foodLevel = FoodConstants.MAX_FOOD;
             this.exhaustionLevel = 0.0F;
         }

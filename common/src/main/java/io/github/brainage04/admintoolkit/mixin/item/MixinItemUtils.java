@@ -1,8 +1,8 @@
 package io.github.brainage04.admintoolkit.mixin.item;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
+import io.github.brainage04.admintoolkit.config.RuleChecks;
 import io.github.brainage04.admintoolkit.util.PlayerUtils;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemUtils;
@@ -21,8 +21,7 @@ public class MixinItemUtils {
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"))
     private static boolean createFilledResult$injected(final Player player) {
-        if (!(player.level() instanceof ServerLevel level)
-                || !level.getGameRules().get(ModGameRules.disableBucketDecrement)) {
+        if (!RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_BUCKET_DECREMENT)) {
             return player.hasInfiniteMaterials();
         }
 

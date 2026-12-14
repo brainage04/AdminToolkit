@@ -1,6 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.item;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
+import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -22,7 +23,7 @@ public abstract class MixinEnchantmentHelper {
             final ItemStack projectileStack,
             final int baseAmmoUse,
             final CallbackInfoReturnable<Integer> cir) {
-        if (level.getGameRules().get(ModGameRules.disableItemDecrement)) {
+        if (AdminToolkitConfigManager.isEnabled(EnumConfigToggle.DISABLE_ITEM_DECREMENT)) {
             cir.setReturnValue(0);
         }
     }
@@ -40,7 +41,7 @@ public abstract class MixinEnchantmentHelper {
             final ItemStack stack,
             final int baseDamage,
             final CallbackInfoReturnable<Integer> cir) {
-        if (level.getGameRules().get(ModGameRules.disableDurability)) {
+        if (AdminToolkitConfigManager.isEnabled(EnumConfigToggle.DISABLE_DURABILITY)) {
             cir.setReturnValue(0);
         }
     }

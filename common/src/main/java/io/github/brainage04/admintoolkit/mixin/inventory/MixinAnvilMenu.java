@@ -1,7 +1,7 @@
 package io.github.brainage04.admintoolkit.mixin.inventory;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
-import io.github.brainage04.admintoolkit.gamerule.RuleChecks;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
+import io.github.brainage04.admintoolkit.config.RuleChecks;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -37,7 +37,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
             cancellable = true)
     private void mayPickup$waiveLevelRequirement(
             final Player player, final boolean hasItem, final CallbackInfoReturnable<Boolean> cir) {
-        if (RuleChecks.isEnabledFor(player, ModGameRules.freeEnchanting)) {
+        if (RuleChecks.isEnabledFor(player, EnumConfigToggle.FREE_ENCHANTING)) {
             cir.setReturnValue(this.cost.get() > 0);
         }
     }
@@ -51,7 +51,7 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
                             target =
                                     "Lnet/minecraft/world/entity/player/Player;giveExperienceLevels(I)V"))
     private void onTake$waiveCost(final Player player, final int levels) {
-        if (!RuleChecks.isEnabledFor(player, ModGameRules.freeEnchanting)) {
+        if (!RuleChecks.isEnabledFor(player, EnumConfigToggle.FREE_ENCHANTING)) {
             player.giveExperienceLevels(levels);
         }
     }
@@ -70,10 +70,10 @@ public abstract class MixinAnvilMenu extends ItemCombinerMenu {
                                     "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z"),
             require = 1)
     private boolean createResult$capCost(final Player player) {
-        if (this.cost.get() >= ModGameRules.TOO_EXPENSIVE_ANVIL_COST
+        if (this.cost.get() >= RuleChecks.TOO_EXPENSIVE_ANVIL_COST
                 && this.inputSlots.getItem(0).getCount() == 1
-                && RuleChecks.isEnabledFor(player, ModGameRules.disableTooExpensive)) {
-            this.cost.set(ModGameRules.TOO_EXPENSIVE_ANVIL_COST - 1);
+                && RuleChecks.isEnabledFor(player, EnumConfigToggle.DISABLE_TOO_EXPENSIVE)) {
+            this.cost.set(RuleChecks.TOO_EXPENSIVE_ANVIL_COST - 1);
             return true;
         }
         return player.hasInfiniteMaterials();

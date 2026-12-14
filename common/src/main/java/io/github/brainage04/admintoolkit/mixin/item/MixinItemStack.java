@@ -1,8 +1,8 @@
 package io.github.brainage04.admintoolkit.mixin.item;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
+import io.github.brainage04.admintoolkit.config.RuleChecks;
 import io.github.brainage04.admintoolkit.util.PlayerUtils;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
@@ -29,8 +29,7 @@ public abstract class MixinItemStack {
             return;
         }
 
-        if (!(entity.level() instanceof ServerLevel level)
-                || !level.getGameRules().get(ModGameRules.disableItemDecrement)) {
+        if (!RuleChecks.isEnabledFor(entity, EnumConfigToggle.DISABLE_ITEM_DECREMENT)) {
             return;
         }
 

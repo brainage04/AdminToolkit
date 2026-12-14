@@ -2,17 +2,18 @@ package io.github.brainage04.admintoolkit.command.setup;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
+import io.github.brainage04.admintoolkit.command.core.AdminToolkitCommand;
+import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
 
-/// Both presets set every rule they touch, so switching between them is lossless.
+/// Both presets set every vanilla gamerule and AdminToolkit toggle they touch, so switching between
+/// them is lossless. The gamerules belong to this world and the toggles are global.
 public final class SetupGamerulesCommand {
     private static final List<GameRule<Boolean>> ENVIRONMENTAL_DAMAGE =
             List.of(
@@ -62,12 +63,21 @@ public final class SetupGamerulesCommand {
         for (GameRule<Boolean> rule : ENVIRONMENTAL_DAMAGE) {
             rules.set(rule, !preset.sandbox, server);
         }
-        for (GameRule<Boolean> rule : ModGameRules.registered) {
-            rules.set(rule, preset.sandbox, server);
+        final boolean saved = AdminToolkitConfigManager.setAll(preset.sandbox);
+        if (!saved) {
+            return AdminToolkitCommand.FEEDBACK.failure(
+                    source,
+                    "Applied the %s gamerule preset to this world and set every AdminToolkit toggle %s for this session, but %s could not be saved.",
+                    preset.commandName(),
+                    preset.sandbox ? "on" : "off",
+                    AdminToolkitConfigManager.FILE_NAME);
         }
-        source.sendSuccess(
-                () -> Component.literal("Applied the " + preset.commandName() + " gamerule preset"),
-                true);
-        return 1;
+        return AdminToolkitCommand.FEEDBACK.success(
+                source,
+                "Applied the %s gamerule preset to this world and set every AdminToolkit toggle %s in %s for all worlds.",
+                true,
+                preset.commandName(),
+                preset.sandbox ? "on" : "off",
+                AdminToolkitConfigManager.FILE_NAME);
     }
 }

@@ -66,26 +66,8 @@ public final class AdminToolkitGameTest {
     }
 
     @GameTest
-    public void rankingsReloadAndRejectInvalidConfiguration(final GameTestHelper helper) {
+    public void operatorConfigCommandsChangeSettingsAndReload(final GameTestHelper helper) {
         AdminToolkitGameTests.runIsolated(
-                helper, AdminToolkitGameTests::rankingsReloadAndRejectInvalidConfiguration);
-    }
-
-    @GameTest
-    public void rankingsFromPreviousVersionLoad(final GameTestHelper helper) {
-        AdminToolkitGameTests.runIsolated(
-                helper, AdminToolkitGameTests::rankingsFromPreviousVersionLoad);
-    }
-
-    @GameTest
-    public void defaultRankingsKeepPreviousFormat(final GameTestHelper helper) {
-        AdminToolkitGameTests.runIsolated(
-                helper, AdminToolkitGameTests::defaultRankingsKeepPreviousFormat);
-    }
-
-    @GameTest
-    public void unreadableRankingsAreNotOverwritten(final GameTestHelper helper) {
-        AdminToolkitGameTests.runIsolated(
-                helper, AdminToolkitGameTests::unreadableRankingsAreNotOverwritten);
+                helper, AdminToolkitGameTests::operatorConfigCommandsChangeSettingsAndReload);
     }
 }

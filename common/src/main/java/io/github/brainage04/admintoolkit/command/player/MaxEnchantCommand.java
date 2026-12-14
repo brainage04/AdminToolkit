@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.brainage04.admintoolkit.command.core.PlayerTargets;
+import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
 import io.github.brainage04.admintoolkit.config.EnchantmentRankings;
 import io.github.brainage04.admintoolkit.enchantment.MaxEnchantment;
 import java.util.ArrayList;
@@ -131,19 +132,13 @@ public final class MaxEnchantCommand {
     static List<List<Identifier>> loadRankings(
             final HolderLookup.RegistryLookup<Enchantment> enchantments)
             throws CommandSyntaxException {
-        final List<List<Identifier>> rankings;
-        try {
-            rankings = EnchantmentRankings.load();
-        } catch (EnchantmentRankings.InvalidConfigException exception) {
-            throw new SimpleCommandExceptionType(Component.literal(exception.getMessage()))
-                    .create();
-        }
+        final List<List<Identifier>> rankings = EnchantmentRankings.current();
         for (List<Identifier> ranking : rankings) {
             for (Identifier id : ranking) {
                 if (enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id)).isEmpty()) {
                     throw new SimpleCommandExceptionType(
                                     Component.literal(
-                                            EnchantmentRankings.FILE_NAME
+                                            AdminToolkitConfigManager.FILE_NAME
                                                     + " lists unknown enchantment "
                                                     + id))
                             .create();
@@ -182,6 +177,6 @@ public final class MaxEnchantCommand {
                         ". To prefer the other, pass "
                                 + conflict.skipped().key().identifier()
                                 + " after the targets or add a ranking to config/"
-                                + EnchantmentRankings.FILE_NAME);
+                                + AdminToolkitConfigManager.FILE_NAME);
     }
 }

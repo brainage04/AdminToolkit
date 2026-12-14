@@ -17,6 +17,7 @@ public final class ModCommands {
     public static void initialize(
             final CommandDispatcher<CommandSourceStack> dispatcher,
             final CommandBuildContext buildContext) {
+        AdminToolkitCommand.initialize(dispatcher);
         FlyCommand.initialize(dispatcher);
         HealCommand.initialize(dispatcher);
         KitCommand.initialize(dispatcher);

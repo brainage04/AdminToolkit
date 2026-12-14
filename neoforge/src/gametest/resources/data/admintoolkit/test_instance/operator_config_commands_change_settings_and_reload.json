@@ -3,5 +3,5 @@
   "structure": "minecraftmodconventions:empty",
   "max_ticks": 20,
   "type": "minecraft:function",
-  "function": "admintoolkit:unreadable_rankings_are_not_overwritten"
+  "function": "admintoolkit:operator_config_commands_change_settings_and_reload"
 }

@@ -1,10 +1,15 @@
 package io.github.brainage04.admintoolkit;
 
-import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
+import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
+import io.github.brainage04.admintoolkit.config.EnumConfigToggle;
+import io.github.brainage04.admintoolkit.config.RuleChecks;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
-import java.util.HashMap;
-import java.util.Map;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.Properties;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -20,8 +25,6 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.level.gamerules.GameRule;
-import net.minecraft.world.level.gamerules.GameRules;
 
 @SuppressWarnings("UnstableApiUsage")
 public final class AdminToolkitClientGameTest implements FabricClientGameTest {
@@ -129,7 +132,7 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
                     } finally {
                         server.runOnServer(
                                 minecraftServer -> {
-                                    rules.restore(minecraftServer);
+                                    rules.restore();
                                     player(minecraftServer).getInventory().clearContent();
                                 });
                     }
@@ -138,12 +141,11 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
 
     private static RuleSnapshot prepareDurabilityStage(final MinecraftServer server) {
         final ServerPlayer player = player(server);
-        final GameRules rules = player.level().getGameRules();
-        final RuleSnapshot snapshot = RuleSnapshot.capture(rules);
-        rules.set(ModGameRules.disableDurability, true, server);
-        rules.set(ModGameRules.disableItemDecrement, true, server);
-        rules.set(ModGameRules.instantConsume, true, server);
-        rules.set(ModGameRules.freeEnchanting, true, server);
+        final RuleSnapshot snapshot = RuleSnapshot.capture();
+        AdminToolkitConfigManager.set(EnumConfigToggle.DISABLE_DURABILITY, true);
+        AdminToolkitConfigManager.set(EnumConfigToggle.DISABLE_ITEM_DECREMENT, true);
+        AdminToolkitConfigManager.set(EnumConfigToggle.INSTANT_CONSUME, true);
+        AdminToolkitConfigManager.set(EnumConfigToggle.FREE_ENCHANTING, true);
 
         player.getInventory().clearContent();
         final ItemStack pickaxe = named(Items.DIAMOND_PICKAXE, 1, "Durability preserved");
@@ -208,7 +210,7 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
             sword.setDamageValue(slot == 0 ? 100 : 0);
             anvil.getSlot(slot).set(sword);
         }
-        if (anvil.getCost() < ModGameRules.TOO_EXPENSIVE_ANVIL_COST) {
+        if (anvil.getCost() < RuleChecks.TOO_EXPENSIVE_ANVIL_COST) {
             throw new AssertionError(
                     "Expected the anvil fixture to cost at least 40 levels, found "
                             + anvil.getCost()
@@ -218,10 +220,10 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
 
     private static void capAnvilCost(final MinecraftServer server) {
         final ServerPlayer player = player(server);
-        player.level().getGameRules().set(ModGameRules.disableTooExpensive, true, server);
+        AdminToolkitConfigManager.set(EnumConfigToggle.DISABLE_TOO_EXPENSIVE, true);
         final AnvilMenu anvil = (AnvilMenu) player.containerMenu;
         anvil.slotsChanged(anvil.getSlot(0).container);
-        if (anvil.getCost() != ModGameRules.TOO_EXPENSIVE_ANVIL_COST - 1) {
+        if (anvil.getCost() != RuleChecks.TOO_EXPENSIVE_ANVIL_COST - 1) {
             throw new AssertionError(
                     "Expected disable_too_expensive to cap the anvil cost at 39, found "
                             + anvil.getCost()
@@ -294,17 +296,35 @@ public final class AdminToolkitClientGameTest implements FabricClientGameTest {
         return stack;
     }
 
-    private record RuleSnapshot(Map<GameRule<Boolean>, Boolean> values) {
-        static RuleSnapshot capture(final GameRules rules) {
-            final Map<GameRule<Boolean>, Boolean> values = new HashMap<>();
-            for (GameRule<Boolean> rule : ModGameRules.registered) {
-                values.put(rule, rules.get(rule));
+    /// The test server's config moves to a throwaway directory for the run, so the test never
+    /// writes the server's own `admintoolkit.json`.
+    private record RuleSnapshot(Path serverDirectory, Path testDirectory) {
+        static RuleSnapshot capture() {
+            final Path serverDirectory = AdminToolkitConfigManager.directory();
+            try {
+                final Path testDirectory = Files.createTempDirectory("admintoolkit-gametest");
+                AdminToolkitConfigManager.initialize(testDirectory);
+                return new RuleSnapshot(serverDirectory, testDirectory);
+            } catch (IOException exception) {
+                throw new UncheckedIOException(exception);
             }
-            return new RuleSnapshot(values);
         }
 
-        void restore(final MinecraftServer server) {
-            this.values.forEach((rule, value) -> server.getGameRules().set(rule, value, server));
+        void restore() {
+            AdminToolkitConfigManager.initialize(this.serverDirectory);
+            try (var files = Files.walk(this.testDirectory)) {
+                files.sorted(Comparator.reverseOrder())
+                        .forEach(
+                                path -> {
+                                    try {
+                                        Files.delete(path);
+                                    } catch (IOException exception) {
+                                        throw new UncheckedIOException(exception);
+                                    }
+                                });
+            } catch (IOException exception) {
+                throw new UncheckedIOException(exception);
+            }
         }
     }
 }

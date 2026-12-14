@@ -47,17 +47,8 @@ public final class AdminToolkitGameTest {
                             AdminToolkitGameTests
                                     ::flightAndEnchantingAbilitiesFollowMenuAndGameMode),
                     Map.entry(
-                            "rankings_reload_and_reject_invalid_configuration",
-                            AdminToolkitGameTests::rankingsReloadAndRejectInvalidConfiguration),
-                    Map.entry(
-                            "rankings_from_previous_version_load",
-                            AdminToolkitGameTests::rankingsFromPreviousVersionLoad),
-                    Map.entry(
-                            "default_rankings_keep_previous_format",
-                            AdminToolkitGameTests::defaultRankingsKeepPreviousFormat),
-                    Map.entry(
-                            "unreadable_rankings_are_not_overwritten",
-                            AdminToolkitGameTests::unreadableRankingsAreNotOverwritten));
+                            "operator_config_commands_change_settings_and_reload",
+                            AdminToolkitGameTests::operatorConfigCommandsChangeSettingsAndReload));
 
     private AdminToolkitGameTest() {}
 
