@@ -175,13 +175,17 @@ class AdminToolkitConfigManagerTest {
     }
 
     @Test
-    void deletedFileFailsToReloadAndKeepsValues() throws IOException {
+    void deletedFileIsRecreatedWithDefaultsOnReload() throws IOException {
         AdminToolkitConfigManager.initialize(this.directory);
         AdminToolkitConfigManager.set(EnumConfigToggle.FREE_ENCHANTING, true);
         Files.delete(this.file());
 
-        assertFalse(AdminToolkitConfigManager.reload());
-        assertTrue(AdminToolkitConfigManager.isEnabled(EnumConfigToggle.FREE_ENCHANTING));
+        assertTrue(AdminToolkitConfigManager.reload());
+
+        assertEquals(null, AdminToolkitConfigManager.loadFailure());
+        assertTrue(Files.exists(this.file()));
+        assertFalse(AdminToolkitConfigManager.isEnabled(EnumConfigToggle.FREE_ENCHANTING));
+        assertEquals(EnchantmentRankings.defaults(), EnchantmentRankings.current());
     }
 
     @Test

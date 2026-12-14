@@ -93,7 +93,10 @@ public final class AdminToolkitCommand {
     private static int showAll(final CommandSourceStack source) {
         final String loadFailure = AdminToolkitConfigManager.loadFailure();
         if (loadFailure != null) {
-            FEEDBACK.failure(source, "%s. The values shown are not from the file.", loadFailure);
+            FEEDBACK.failure(
+                    source,
+                    "%s. The values shown are the last loaded or default ones.",
+                    loadFailure);
         }
         for (EnumConfigToggle toggle : EnumConfigToggle.values()) {
             show(source, toggle);

@@ -1,12 +1,8 @@
 package io.github.brainage04.admintoolkit.config;
 
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.brainagelib.storage.ConfigFile;
 import io.github.brainage04.brainagelib.storage.JsonFile;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /// Owns `admintoolkit.json`. A file that fails to load keeps the values in effect and is not
@@ -36,7 +32,7 @@ public final class AdminToolkitConfigManager {
         file = created;
         directory = configDirectory;
         final JsonFile.LoadResult<AdminToolkitConfig> result = created.loadOrCreate();
-        loadFailure = result.failed() ? describeFailure(configDirectory) : null;
+        loadFailure = describe(result);
         return !result.failed();
     }
 
@@ -56,21 +52,30 @@ public final class AdminToolkitConfigManager {
     public static boolean set(final EnumConfigToggle toggle, final boolean enabled) {
         final ConfigFile<AdminToolkitConfig> current = file;
         current.value().set(toggle, enabled);
-        return current.save();
+        return saved(current);
     }
 
     /// Returns whether the change was saved. It applies at once either way.
     public static boolean setAll(final boolean enabled) {
         final ConfigFile<AdminToolkitConfig> current = file;
         current.value().setAll(enabled);
-        return current.save();
+        return saved(current);
     }
 
-    /// Returns whether the file loaded. When it did not, the values in effect are unchanged.
+    private static boolean saved(final ConfigFile<AdminToolkitConfig> current) {
+        final boolean saved = current.save();
+        if (saved) {
+            loadFailure = null;
+        }
+        return saved;
+    }
+
+    /// Re-reads the file, and recreates it with the defaults when it is missing. Returns whether
+    /// the file loaded. When it did not, the values in effect are unchanged.
     public static boolean reload() {
-        final boolean loaded = file.reload();
-        loadFailure = loaded ? null : describeFailure(directory);
-        return loaded;
+        final JsonFile.LoadResult<AdminToolkitConfig> result = file.loadOrCreate();
+        loadFailure = describe(result);
+        return !result.failed();
     }
 
     /// Why the file could not be loaded, or null while it is loaded. The values in effect are then
@@ -79,15 +84,9 @@ public final class AdminToolkitConfigManager {
         return loadFailure;
     }
 
-    private static String describeFailure(final Path configDirectory) {
-        final String reason;
-        try {
-            AdminToolkitConfigJson.decode(
-                    JsonParser.parseString(Files.readString(configDirectory.resolve(FILE_NAME))));
-            reason = "could not be read";
-        } catch (JsonParseException | IOException exception) {
-            return FILE_NAME + " could not be loaded: " + exception.getMessage();
-        }
-        return FILE_NAME + " " + reason;
+    private static String describe(final JsonFile.LoadResult<AdminToolkitConfig> result) {
+        return result.failed()
+                ? FILE_NAME + " could not be loaded: " + result.cause().getMessage()
+                : null;
     }
 }

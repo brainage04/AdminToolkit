@@ -868,6 +868,19 @@ public final class AdminToolkitGameTests {
                     5,
                     maxEnchantedSwordLevel(helper, server, source, Enchantments.SMITE),
                     "Expected /maxenchant to work again after a good reload");
+
+            Files.delete(file);
+            run(server, source, "admintoolkit config reload");
+            assertTrue(
+                    AdminToolkitConfigManager.loadFailure() == null && Files.exists(file),
+                    "Expected a missing file to be recreated by a reload");
+            assertTrue(
+                    readFile(file).contains("minecraft:sharpness"),
+                    "Expected the recreated file to hold the defaults");
+            assertEquals(
+                    5,
+                    maxEnchantedSwordLevel(helper, server, source, Enchantments.SHARPNESS),
+                    "Expected /maxenchant to use the default rankings after the file is recreated");
         } catch (IOException exception) {
             throw new AssertionError("Could not edit the test config file", exception);
         } finally {
