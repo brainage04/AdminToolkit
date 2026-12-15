@@ -6,11 +6,11 @@ AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that ad
 
 - **Custom gamerules**: gamerules for durability, consumption, hunger, enchanting and cooldowns, all disabled by default and listed under Commands
 - **Free enchanting on vanilla clients**: with `free_enchanting` on, unmodified clients can click any enchanting-table option and take any anvil result, and an anvil costing 40 levels or more still shows "Too Expensive!" unless `disable_too_expensive` caps it
-- **Kits**: unbreakable equipment kits, enchanted as by `/maxenchant`
-- **Player utility commands**: `/maxenchant`, `/heal`, `/fly`, `/more` and the setup commands
-- **Objectives**: Health, Deaths and Kills objectives
-- **Enchantment rankings**: `/maxenchant` and `/kit` decide between mutually exclusive enchantments from the rankings in `config/admintoolkit.json`, and conflicts are resolved in this order, the preferred enchantments passed to the command, then the rankings, then enchantment ID. When a conflict falls through to ID order, `/maxenchant` says which enchantment it kept and how to prefer the other, for example `/maxenchant @s minecraft:silk_touch`
-- **Safe rankings file**: saving replaces the file atomically, and a file that cannot be read is never overwritten, so `/maxenchant` and `/kit` change nothing and report the problem instead, and fixing the file takes effect on the next use
+- **Kits**: Unbreakable equipment enchanted as by `/maxenchant`, a starter kit and six PvP kits
+- **Player utility commands**: `/maxenchant`, `/heal`, `/fly`, `/more`, `/nightvision` and the setup commands
+- **Objectives**: Health, Deaths, Kills and Diamond Ore Mined (both ore types, excluding Silk Touch)
+- **Enchantment rankings**: `/maxenchant` and the netherite, ranged and elytra kits resolve conflicts by command preferences, then rankings, then enchantment ID. When ID order decides, `/maxenchant` reports its choice and how to override it, e.g. `/maxenchant @s minecraft:silk_touch`
+- **Safe rankings file**: saving replaces the file atomically, and a file that cannot be read is never overwritten, so `/maxenchant` and kits that use rankings change nothing and report the problem instead, and fixing the file takes effect on the next use
 
 ## Requirements
 
@@ -21,15 +21,19 @@ AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that ad
 
 ## Commands
 
-All commands require game master permission (level 2), and `[targets]` defaults to the player running the command.
+Only `/nightvision` is available without game master permission (level 2). `[targets]` defaults to the player running the command.
 
 - `/maxenchant [targets] [preferred...]` - replaces the enchantments on each target's held item with every applicable non-curse enchantment at its maximum level, and up to eight preferred enchantments may follow the targets, winning any conflict in the order given, and explicit preferences can include curses
 - `/kit <netherite|ranged|elytra> [targets]` - gives unbreakable gear enchanted as by `/maxenchant`, where `netherite` is full armour, sword, spear, mace, pickaxe, axe, shovel and shield, `ranged` is bow, crossbow, trident and 64 arrows, and `elytra` is elytra and 64 flight-duration-3 rockets without explosions
+- `/kit <starter|barebones|bow|classic|instant_crossbow|instant_firework_crossbow|uhc> [targets]` - gives stone tools, leather armour and food (starter) or a PvP kit, using the loot tables in `admintoolkit:kits/`
 - `/heal [targets]` - restores health, hunger, saturation and air, puts out fire, thaws, and removes harmful effects
 - `/fly [targets] [true|false]` - toggles, or sets, flight for survival and adventure players, and changing game mode resets it, as in vanilla
 - `/more [targets]` - fills each target's held stack to its maximum stack size
+- `/nightvision` - toggles infinite Night Vision for yourself, even after death or drinking milk
 - `/setupgamerules <survival|sandbox>` - applies the server's preferred vanilla gamerules, where `survival` keeps vanilla damage and turns every rule below off, and `sandbox` turns every rule below on and disables fall, fire, drowning and freezing damage
+- `/setupgamerules brainage` - sets Hard difficulty, keeps inventory, sets sleep to 10% and respawn radius to 0, disables mob griefing, mob and block explosion drop decay, the locator bar, player and elytra movement checks and phantoms, and shows Health in the player list, Deaths below names and Diamond Ore Mined in the sidebar while tracking Kills
 - `/setupscoreboard` - creates and displays Health, Deaths and Kills objectives
+- `/gamerule admintoolkit:allow_night_vision` - lets players use `/nightvision`
 - `/gamerule admintoolkit:disable_durability` - prevents durability damage to item stacks
 - `/gamerule admintoolkit:disable_item_decrement` - prevents ordinary item and ammunition consumption, and fired arrows cannot be picked up, preventing duplication
 - `/gamerule admintoolkit:disable_bucket_decrement` - preserves the source bucket when creating a filled bucket result

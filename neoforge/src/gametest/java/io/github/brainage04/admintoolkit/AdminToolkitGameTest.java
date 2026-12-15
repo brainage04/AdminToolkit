@@ -27,9 +27,15 @@ public final class AdminToolkitGameTest {
                     Map.entry(
                             "preserved_ammunition_cannot_be_picked_up",
                             AdminToolkitGameTests::preservedAmmunitionCannotBePickedUp),
-                    Map.entry("loot_kits_give_pack_contents", AdminToolkitGameTests::lootKitsGivePackContents),
-                    Map.entry("night_vision_follows_player_toggle", AdminToolkitGameTests::nightVisionFollowsPlayerToggle),
-                    Map.entry("brainage_preset_tracks_diamond_ore", AdminToolkitGameTests::brainagePresetTracksDiamondOre),
+                    Map.entry(
+                            "loot_kits_give_pack_contents",
+                            AdminToolkitGameTests::lootKitsGivePackContents),
+                    Map.entry(
+                            "night_vision_follows_player_toggle",
+                            AdminToolkitGameTests::nightVisionFollowsPlayerToggle),
+                    Map.entry(
+                            "brainage_preset_tracks_diamond_ore",
+                            AdminToolkitGameTests::brainagePresetTracksDiamondOre),
                     Map.entry(
                             "scoreboard_tracks_health_deaths_and_player_kills",
                             AdminToolkitGameTests::scoreboardTracksHealthDeathsAndPlayerKills),

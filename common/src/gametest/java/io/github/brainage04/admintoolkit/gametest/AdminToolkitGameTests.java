@@ -31,8 +31,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -54,6 +52,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.scores.DisplaySlot;
@@ -250,7 +250,8 @@ public final class AdminToolkitGameTests {
     public static void lootKitsGivePackContents(final GameTestHelper helper) {
         final MinecraftServer server = helper.getLevel().getServer();
         final ServerPlayer player = survivalPlayer(helper);
-        final CommandSourceStack source = server.createCommandSourceStack().withEntity(player).withSuppressedOutput();
+        final CommandSourceStack source =
+                server.createCommandSourceStack().withEntity(player).withSuppressedOutput();
         final Inventory inventory = player.getInventory();
         try {
             run(server, source, "kit starter");
@@ -260,26 +261,41 @@ public final class AdminToolkitGameTests {
             inventory.clearContent();
             run(server, source, "kit barebones");
             findItem(player, Items.SHIELD);
-            assertTrue(findItem(player, Items.IRON_AXE).has(DataComponents.UNBREAKABLE), "Barebones axe");
+            assertTrue(
+                    findItem(player, Items.IRON_AXE).has(DataComponents.UNBREAKABLE),
+                    "Barebones axe");
             inventory.clearContent();
             run(server, source, "kit classic");
             findItem(player, Items.FISHING_ROD);
             assertEquals(32, inventory.countItem(Items.ARROW), "Classic arrows");
             inventory.clearContent();
             run(server, source, "kit bow");
-            assertEquals(1, level(helper, Enchantments.INFINITY, findItem(player, Items.BOW)), "Infinity bow");
+            assertEquals(
+                    1,
+                    level(helper, Enchantments.INFINITY, findItem(player, Items.BOW)),
+                    "Infinity bow");
             assertEquals(1, inventory.countItem(Items.ARROW), "Infinity arrow");
             inventory.clearContent();
             run(server, source, "kit instant_crossbow");
-            assertEquals(6, level(helper, Enchantments.QUICK_CHARGE, findItem(player, Items.CROSSBOW)), "Instant crossbow");
+            assertEquals(
+                    6,
+                    level(helper, Enchantments.QUICK_CHARGE, findItem(player, Items.CROSSBOW)),
+                    "Instant crossbow");
             assertEquals(512, inventory.countItem(Items.ARROW), "Split arrows");
             inventory.clearContent();
             run(server, source, "kit instant_firework_crossbow");
             assertEquals(512, inventory.countItem(Items.FIREWORK_ROCKET), "Split rockets");
-            assertEquals(7, findItem(player, Items.FIREWORK_ROCKET).get(DataComponents.FIREWORKS).explosions().size(), "Rocket explosions");
+            assertEquals(
+                    7,
+                    findItem(player, Items.FIREWORK_ROCKET)
+                            .get(DataComponents.FIREWORKS)
+                            .explosions()
+                            .size(),
+                    "Rocket explosions");
             inventory.clearContent();
             run(server, source, "kit uhc");
-            final int sharpness = level(helper, Enchantments.SHARPNESS, findItem(player, Items.DIAMOND_SWORD));
+            final int sharpness =
+                    level(helper, Enchantments.SHARPNESS, findItem(player, Items.DIAMOND_SWORD));
             assertTrue(sharpness >= 3 && sharpness <= 5, "UHC Sharpness");
             assertEquals(15, inventory.countItem(Items.BOOKSHELF), "UHC bookshelves");
         } finally {
@@ -292,7 +308,8 @@ public final class AdminToolkitGameTests {
         final MinecraftServer server = helper.getLevel().getServer();
         final ServerPlayer player = survivalPlayer(helper);
         final CommandSourceStack admin = server.createCommandSourceStack().withSuppressedOutput();
-        final CommandSourceStack source = admin.withEntity(player).withPermission(PermissionSet.NO_PERMISSIONS);
+        final CommandSourceStack source =
+                admin.withEntity(player).withPermission(PermissionSet.NO_PERMISSIONS);
         try {
             run(server, admin, "gamerule admintoolkit:allow_night_vision false");
             run(server, source, "nightvision");
@@ -300,7 +317,9 @@ public final class AdminToolkitGameTests {
             run(server, admin, "gamerule admintoolkit:allow_night_vision true");
             run(server, source, "nightvision");
             final MobEffectInstance effect = player.getEffect(MobEffects.NIGHT_VISION);
-            assertTrue(effect != null && effect.isInfiniteDuration(), "Expected infinite Night Vision");
+            assertTrue(
+                    effect != null && effect.isInfiniteDuration(),
+                    "Expected infinite Night Vision");
             player.removeEffect(MobEffects.NIGHT_VISION);
             player.tick();
             assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "Restore cleared effect");
@@ -333,27 +352,60 @@ public final class AdminToolkitGameTests {
             final GameRules rules = server.getGameRules();
             assertTrue(level.getDifficulty() == Difficulty.HARD, "Expected Hard difficulty");
             assertTrue(rules.get(GameRules.KEEP_INVENTORY), "Keep inventory");
-            for (final GameRule<Boolean> rule : List.of(GameRules.BLOCK_EXPLOSION_DROP_DECAY, GameRules.ELYTRA_MOVEMENT_CHECK, GameRules.LOCATOR_BAR, GameRules.MOB_EXPLOSION_DROP_DECAY, GameRules.MOB_GRIEFING, GameRules.PLAYER_MOVEMENT_CHECK, GameRules.SPAWN_PHANTOMS)) {
+            for (final GameRule<Boolean> rule :
+                    List.of(
+                            GameRules.BLOCK_EXPLOSION_DROP_DECAY,
+                            GameRules.ELYTRA_MOVEMENT_CHECK,
+                            GameRules.LOCATOR_BAR,
+                            GameRules.MOB_EXPLOSION_DROP_DECAY,
+                            GameRules.MOB_GRIEFING,
+                            GameRules.PLAYER_MOVEMENT_CHECK,
+                            GameRules.SPAWN_PHANTOMS)) {
                 assertTrue(!rules.get(rule), "Expected disabled rule: " + rule);
             }
             assertEquals(10, rules.get(GameRules.PLAYERS_SLEEPING_PERCENTAGE), "Sleep percentage");
             assertEquals(0, rules.get(GameRules.RESPAWN_RADIUS), "Spawn radius");
-            assertTrue(board.getDisplayObjective(DisplaySlot.LIST).getCriteria() == ObjectiveCriteria.HEALTH, "Health in list");
-            assertTrue(board.getDisplayObjective(DisplaySlot.BELOW_NAME).getCriteria() == ObjectiveCriteria.DEATH_COUNT, "Deaths below name");
+            assertTrue(
+                    board.getDisplayObjective(DisplaySlot.LIST).getCriteria()
+                            == ObjectiveCriteria.HEALTH,
+                    "Health in list");
+            assertTrue(
+                    board.getDisplayObjective(DisplaySlot.BELOW_NAME).getCriteria()
+                            == ObjectiveCriteria.DEATH_COUNT,
+                    "Deaths below name");
             final Objective diamonds = board.getDisplayObjective(DisplaySlot.SIDEBAR);
-            assertTrue(diamonds.getDisplayName().getString().equals("Diamond Ore Mined"), "Diamond sidebar");
-            for (final Objective objective : List.of(diamonds, board.getObjective("Kills"), board.getObjective("Deaths"))) {
-                assertEquals(0, board.getPlayerScoreInfo(player, objective).value(), "Initial score");
+            assertTrue(
+                    diamonds.getDisplayName().getString().equals("Diamond Ore Mined"),
+                    "Diamond sidebar");
+            for (final Objective objective :
+                    List.of(diamonds, board.getObjective("Kills"), board.getObjective("Deaths"))) {
+                assertEquals(
+                        0, board.getPlayerScoreInfo(player, objective).value(), "Initial score");
+            }
+            final ServerPlayer newcomer = survivalPlayer(helper);
+            try {
+                assertEquals(
+                        0,
+                        board.getPlayerScoreInfo(newcomer, diamonds).value(),
+                        "New player on sidebar");
+            } finally {
+                board.resetAllPlayerScores(newcomer);
+                removePlayer(newcomer);
             }
             final ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
             final BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
-            for (final Block block : List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.STONE)) {
+            for (final Block block :
+                    List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.STONE)) {
                 block.playerDestroy(level, player, pos, block.defaultBlockState(), null, pick);
             }
             pick.enchant(enchantment(helper, Enchantments.SILK_TOUCH), 1);
-            Blocks.DIAMOND_ORE.playerDestroy(level, player, pos, Blocks.DIAMOND_ORE.defaultBlockState(), null, pick);
+            Blocks.DIAMOND_ORE.playerDestroy(
+                    level, player, pos, Blocks.DIAMOND_ORE.defaultBlockState(), null, pick);
             run(server, source, "setupgamerules brainage");
-            assertEquals(2, board.getPlayerScoreInfo(player, diamonds).value(), "Count both ores without Silk Touch and retain scores");
+            assertEquals(
+                    2,
+                    board.getPlayerScoreInfo(player, diamonds).value(),
+                    "Count both ores without Silk Touch and retain scores");
         } finally {
             server.setDifficulty(difficulty, true);
             board.resetAllPlayerScores(player);

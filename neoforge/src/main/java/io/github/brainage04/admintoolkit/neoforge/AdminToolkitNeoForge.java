@@ -4,11 +4,13 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.admintoolkit.command.core.ModCommands;
+import io.github.brainage04.admintoolkit.command.setup.SetupScoreboardCommand;
 import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
 import io.github.brainage04.admintoolkit.platform.ILoaderPlatform;
 import io.github.brainage04.admintoolkit.util.CurrentServer;
 import java.nio.file.Path;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -18,6 +20,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -69,6 +72,12 @@ public final class AdminToolkitNeoForge implements ILoaderPlatform {
 
     @Override
     public void registerServerLifecycle() {
+        NeoForge.EVENT_BUS.addListener(
+                (PlayerEvent.PlayerLoggedInEvent event) -> {
+                    if (event.getEntity() instanceof ServerPlayer player) {
+                        SetupScoreboardCommand.initializeScores(player);
+                    }
+                });
         NeoForge.EVENT_BUS.addListener(
                 (ServerStartedEvent event) -> CurrentServer.onServerStarting(event.getServer()));
         NeoForge.EVENT_BUS.addListener(

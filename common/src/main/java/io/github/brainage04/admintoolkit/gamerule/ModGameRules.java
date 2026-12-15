@@ -16,6 +16,7 @@ public final class ModGameRules {
     public static GameRule<Boolean> freeEnchanting;
     public static GameRule<Boolean> disableTooExpensive;
     public static GameRule<Boolean> disableItemCooldowns;
+    public static GameRule<Boolean> allowNightVision;
 
     public static List<GameRule<Boolean>> registered = List.of();
 
@@ -30,6 +31,7 @@ public final class ModGameRules {
         freeEnchanting = registrar.apply("free_enchanting");
         disableTooExpensive = registrar.apply("disable_too_expensive");
         disableItemCooldowns = registrar.apply("disable_item_cooldowns");
+        allowNightVision = registrar.apply("allow_night_vision");
         registered =
                 List.of(
                         disableDurability,
@@ -39,6 +41,7 @@ public final class ModGameRules {
                         disableHunger,
                         freeEnchanting,
                         disableTooExpensive,
-                        disableItemCooldowns);
+                        disableItemCooldowns,
+                        allowNightVision);
     }
 }

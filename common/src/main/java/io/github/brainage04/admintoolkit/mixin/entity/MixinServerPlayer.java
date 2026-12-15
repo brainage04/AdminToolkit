@@ -1,5 +1,6 @@
 package io.github.brainage04.admintoolkit.mixin.entity;
 
+import io.github.brainage04.admintoolkit.command.player.NightVisionCommand;
 import io.github.brainage04.admintoolkit.gamerule.ModGameRules;
 import io.github.brainage04.admintoolkit.gamerule.RuleChecks;
 import io.github.brainage04.admintoolkit.util.IShownAbilities;
@@ -45,6 +46,7 @@ public abstract class MixinServerPlayer implements IShownAbilities {
 
     @Inject(method = "tick()V", at = @At("TAIL"))
     private void tick$syncShownAbilities(final CallbackInfo ci) {
+        NightVisionCommand.maintain((ServerPlayer) (Object) this);
         this.admintoolkit$syncShownAbilities();
     }
 

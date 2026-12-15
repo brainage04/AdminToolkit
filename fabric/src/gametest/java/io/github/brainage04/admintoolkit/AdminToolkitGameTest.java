@@ -36,12 +36,14 @@ public final class AdminToolkitGameTest {
 
     @GameTest
     public void nightVisionFollowsPlayerToggle(final GameTestHelper helper) {
-        AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::nightVisionFollowsPlayerToggle);
+        AdminToolkitGameTests.runIsolated(
+                helper, AdminToolkitGameTests::nightVisionFollowsPlayerToggle);
     }
 
     @GameTest
     public void brainagePresetTracksDiamondOre(final GameTestHelper helper) {
-        AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::brainagePresetTracksDiamondOre);
+        AdminToolkitGameTests.runIsolated(
+                helper, AdminToolkitGameTests::brainagePresetTracksDiamondOre);
     }
 
     @GameTest

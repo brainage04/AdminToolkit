@@ -6,6 +6,7 @@ import io.github.brainage04.admintoolkit.command.player.HealCommand;
 import io.github.brainage04.admintoolkit.command.player.KitCommand;
 import io.github.brainage04.admintoolkit.command.player.MaxEnchantCommand;
 import io.github.brainage04.admintoolkit.command.player.MoreCommand;
+import io.github.brainage04.admintoolkit.command.player.NightVisionCommand;
 import io.github.brainage04.admintoolkit.command.setup.SetupGamerulesCommand;
 import io.github.brainage04.admintoolkit.command.setup.SetupScoreboardCommand;
 import net.minecraft.commands.CommandBuildContext;
@@ -22,6 +23,7 @@ public final class ModCommands {
         KitCommand.initialize(dispatcher);
         MaxEnchantCommand.initialize(dispatcher, buildContext);
         MoreCommand.initialize(dispatcher);
+        NightVisionCommand.initialize(dispatcher);
         SetupGamerulesCommand.initialize(dispatcher);
         SetupScoreboardCommand.initialize(dispatcher);
     }

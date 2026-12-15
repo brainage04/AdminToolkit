@@ -3,6 +3,8 @@ package io.github.brainage04.admintoolkit.command.player;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.admintoolkit.command.core.PlayerTargets;
 import io.github.brainage04.admintoolkit.enchantment.MaxEnchantment;
 import java.util.Collection;
@@ -15,7 +17,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.Unit;
@@ -24,6 +28,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public final class KitCommand {
     private static final int FIREWORK_FLIGHT_DURATION = 3;
@@ -75,6 +83,58 @@ public final class KitCommand {
             root.then(
                     PlayerTargets.command(
                             kit.commandName(), (source, targets) -> execute(source, targets, kit)));
+        }
+        for (final String name :
+                List.of(
+                        "starter",
+                        "barebones",
+                        "bow",
+                        "classic",
+                        "instant_crossbow",
+                        "instant_firework_crossbow",
+                        "uhc")) {
+            final ResourceKey<LootTable> key =
+                    ResourceKey.create(
+                            Registries.LOOT_TABLE,
+                            Identifier.fromNamespaceAndPath(AdminToolkit.MOD_ID, "kits/" + name));
+            root.then(
+                    PlayerTargets.command(
+                            name,
+                            (source, targets) -> {
+                                final LootTable table =
+                                        source.getServer()
+                                                .reloadableRegistries()
+                                                .lookup()
+                                                .get(key)
+                                                .orElseThrow(
+                                                        () ->
+                                                                new SimpleCommandExceptionType(
+                                                                                Component.literal(
+                                                                                        "Missing kit loot table: "
+                                                                                                + key
+                                                                                                        .identifier()))
+                                                                        .create())
+                                                .value();
+                                for (final ServerPlayer player : targets) {
+                                    final LootParams params =
+                                            new LootParams.Builder(player.level())
+                                                    .withParameter(
+                                                            LootContextParams.THIS_ENTITY, player)
+                                                    .withParameter(
+                                                            LootContextParams.ORIGIN,
+                                                            player.position())
+                                                    .create(LootContextParamSets.CHEST);
+                                    table.getRandomItems(
+                                            params,
+                                            stack ->
+                                                    player.getInventory()
+                                                            .placeItemBackInInventory(
+                                                                    stack, Prediction.SERVER_ONLY));
+                                }
+                                PlayerTargets.sendSuccess(
+                                        source, "Gave the " + name + " kit to", targets);
+                                return targets.size();
+                            }));
         }
         dispatcher.register(root);
     }

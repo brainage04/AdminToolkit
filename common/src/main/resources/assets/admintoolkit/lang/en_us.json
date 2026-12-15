@@ -1,4 +1,5 @@
 {
+  "gamerule.admintoolkit.allow_night_vision": "Allow Night Vision",
   "gamerule.admintoolkit.disable_durability": "Disable Durability",
   "gamerule.admintoolkit.disable_item_decrement": "Disable Item Decrement",
   "gamerule.admintoolkit.disable_bucket_decrement": "Disable Bucket Decrement",
