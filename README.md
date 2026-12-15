@@ -25,13 +25,13 @@ Only `/nightvision` is available without game master permission (level 2). `[tar
 
 - `/maxenchant [targets] [preferred...]` - replaces the enchantments on each target's held item with every applicable non-curse enchantment at its maximum level, and up to eight preferred enchantments may follow the targets, winning any conflict in the order given, and explicit preferences can include curses
 - `/kit <netherite|ranged|elytra> [targets]` - gives unbreakable gear enchanted as by `/maxenchant`, where `netherite` is full armour, sword, spear, mace, pickaxe, axe, shovel and shield, `ranged` is bow, crossbow, trident and 64 arrows, and `elytra` is elytra and 64 flight-duration-3 rockets without explosions
-- `/kit <starter|barebones|bow|classic|instant_crossbow|instant_firework_crossbow|uhc> [targets]` - gives stone tools, leather armour and food (starter) or a PvP kit, using the loot tables in `admintoolkit:kits/`
+- `/kit <starter|barebones|bow|classic|instant_crossbow|instant_firework_crossbow|uhc> [targets]` - BrainageKits: gives stone tools, leather armour and food (starter) or a PvP kit, using the loot tables in `admintoolkit:kits/`
 - `/heal [targets]` - restores health, hunger, saturation and air, puts out fire, thaws, and removes harmful effects
 - `/fly [targets] [true|false]` - toggles, or sets, flight for survival and adventure players, and changing game mode resets it, as in vanilla
 - `/more [targets]` - fills each target's held stack to its maximum stack size
-- `/nightvision` - toggles infinite Night Vision for yourself, even after death or drinking milk
+- `/nightvision` - BrainageUtilities: toggles infinite Night Vision for yourself, even after death or drinking milk
 - `/setupgamerules <survival|sandbox>` - applies the server's preferred vanilla gamerules, where `survival` keeps vanilla damage and turns every rule below off, and `sandbox` turns every rule below on and disables fall, fire, drowning and freezing damage
-- `/setupgamerules brainage` - sets Hard difficulty, keeps inventory, sets sleep to 10% and respawn radius to 0, disables mob griefing, mob and block explosion drop decay, the locator bar, player and elytra movement checks and phantoms, and shows Health in the player list, Deaths below names and Diamond Ore Mined in the sidebar while tracking Kills
+- `/setupgamerules brainage` - BrainageGamerules: sets Hard difficulty, keeps inventory, sets sleep to 10% and respawn radius to 0, disables mob griefing, mob and block explosion drop decay, the locator bar, player and elytra movement checks and phantoms, and shows Health in the player list, Deaths below names and Diamond Ore Mined in the sidebar while tracking Kills
 - `/setupscoreboard` - creates and displays Health, Deaths and Kills objectives
 - `/gamerule admintoolkit:allow_night_vision` - lets players use `/nightvision`
 - `/gamerule admintoolkit:disable_durability` - prevents durability damage to item stacks
