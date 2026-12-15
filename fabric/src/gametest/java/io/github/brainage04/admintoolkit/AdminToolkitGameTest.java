@@ -30,6 +30,21 @@ public final class AdminToolkitGameTest {
     }
 
     @GameTest
+    public void lootKitsGivePackContents(final GameTestHelper helper) {
+        AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::lootKitsGivePackContents);
+    }
+
+    @GameTest
+    public void nightVisionFollowsPlayerToggle(final GameTestHelper helper) {
+        AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::nightVisionFollowsPlayerToggle);
+    }
+
+    @GameTest
+    public void brainagePresetTracksDiamondOre(final GameTestHelper helper) {
+        AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::brainagePresetTracksDiamondOre);
+    }
+
+    @GameTest
     public void scoreboardTracksHealthDeathsAndPlayerKills(final GameTestHelper helper) {
         AdminToolkitGameTests.runIsolated(
                 helper, AdminToolkitGameTests::scoreboardTracksHealthDeathsAndPlayerKills);

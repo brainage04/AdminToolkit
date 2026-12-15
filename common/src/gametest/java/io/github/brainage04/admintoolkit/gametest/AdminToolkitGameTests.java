@@ -30,6 +30,9 @@ import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -242,6 +245,129 @@ public final class AdminToolkitGameTests {
                                 arrow -> arrow.getOwner() == player && !arrow.isRemoved());
         assertEquals(1, arrows.size(), "Expected one fired arrow");
         return arrows.getFirst();
+    }
+
+    public static void lootKitsGivePackContents(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerPlayer player = survivalPlayer(helper);
+        final CommandSourceStack source = server.createCommandSourceStack().withEntity(player).withSuppressedOutput();
+        final Inventory inventory = player.getInventory();
+        try {
+            run(server, source, "kit starter");
+            findItem(player, Items.STONE_PICKAXE);
+            findItem(player, Items.LEATHER_BOOTS);
+            assertEquals(64, inventory.countItem(Items.COOKED_BEEF), "Starter food");
+            inventory.clearContent();
+            run(server, source, "kit barebones");
+            findItem(player, Items.SHIELD);
+            assertTrue(findItem(player, Items.IRON_AXE).has(DataComponents.UNBREAKABLE), "Barebones axe");
+            inventory.clearContent();
+            run(server, source, "kit classic");
+            findItem(player, Items.FISHING_ROD);
+            assertEquals(32, inventory.countItem(Items.ARROW), "Classic arrows");
+            inventory.clearContent();
+            run(server, source, "kit bow");
+            assertEquals(1, level(helper, Enchantments.INFINITY, findItem(player, Items.BOW)), "Infinity bow");
+            assertEquals(1, inventory.countItem(Items.ARROW), "Infinity arrow");
+            inventory.clearContent();
+            run(server, source, "kit instant_crossbow");
+            assertEquals(6, level(helper, Enchantments.QUICK_CHARGE, findItem(player, Items.CROSSBOW)), "Instant crossbow");
+            assertEquals(512, inventory.countItem(Items.ARROW), "Split arrows");
+            inventory.clearContent();
+            run(server, source, "kit instant_firework_crossbow");
+            assertEquals(512, inventory.countItem(Items.FIREWORK_ROCKET), "Split rockets");
+            assertEquals(7, findItem(player, Items.FIREWORK_ROCKET).get(DataComponents.FIREWORKS).explosions().size(), "Rocket explosions");
+            inventory.clearContent();
+            run(server, source, "kit uhc");
+            final int sharpness = level(helper, Enchantments.SHARPNESS, findItem(player, Items.DIAMOND_SWORD));
+            assertTrue(sharpness >= 3 && sharpness <= 5, "UHC Sharpness");
+            assertEquals(15, inventory.countItem(Items.BOOKSHELF), "UHC bookshelves");
+        } finally {
+            removePlayer(player);
+        }
+        helper.succeed();
+    }
+
+    public static void nightVisionFollowsPlayerToggle(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerPlayer player = survivalPlayer(helper);
+        final CommandSourceStack admin = server.createCommandSourceStack().withSuppressedOutput();
+        final CommandSourceStack source = admin.withEntity(player).withPermission(PermissionSet.NO_PERMISSIONS);
+        try {
+            run(server, admin, "gamerule admintoolkit:allow_night_vision false");
+            run(server, source, "nightvision");
+            assertTrue(!player.hasEffect(MobEffects.NIGHT_VISION), "Disabled by server");
+            run(server, admin, "gamerule admintoolkit:allow_night_vision true");
+            run(server, source, "nightvision");
+            final MobEffectInstance effect = player.getEffect(MobEffects.NIGHT_VISION);
+            assertTrue(effect != null && effect.isInfiniteDuration(), "Expected infinite Night Vision");
+            player.removeEffect(MobEffects.NIGHT_VISION);
+            player.tick();
+            assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), "Restore cleared effect");
+            run(server, source, "nightvision");
+            player.tick();
+            assertTrue(!player.hasEffect(MobEffects.NIGHT_VISION), "Toggle off");
+            run(server, source, "nightvision");
+            run(server, admin, "gamerule admintoolkit:allow_night_vision false");
+            player.tick();
+            assertTrue(!player.hasEffect(MobEffects.NIGHT_VISION), "Revoke Night Vision");
+        } finally {
+            removePlayer(player);
+        }
+        helper.succeed();
+    }
+
+    public static void brainagePresetTracksDiamondOre(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final MinecraftServer server = level.getServer();
+        final CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
+        final ServerScoreboard board = server.getScoreboard();
+        final List<Objective> original = List.copyOf(board.getObjectives());
+        final Difficulty difficulty = level.getDifficulty();
+        final Objective below = board.getDisplayObjective(DisplaySlot.BELOW_NAME);
+        final Objective list = board.getDisplayObjective(DisplaySlot.LIST);
+        final Objective sidebar = board.getDisplayObjective(DisplaySlot.SIDEBAR);
+        final ServerPlayer player = survivalPlayer(helper);
+        try {
+            run(server, source, "setupgamerules brainage");
+            final GameRules rules = server.getGameRules();
+            assertTrue(level.getDifficulty() == Difficulty.HARD, "Expected Hard difficulty");
+            assertTrue(rules.get(GameRules.KEEP_INVENTORY), "Keep inventory");
+            for (final GameRule<Boolean> rule : List.of(GameRules.BLOCK_EXPLOSION_DROP_DECAY, GameRules.ELYTRA_MOVEMENT_CHECK, GameRules.LOCATOR_BAR, GameRules.MOB_EXPLOSION_DROP_DECAY, GameRules.MOB_GRIEFING, GameRules.PLAYER_MOVEMENT_CHECK, GameRules.SPAWN_PHANTOMS)) {
+                assertTrue(!rules.get(rule), "Expected disabled rule: " + rule);
+            }
+            assertEquals(10, rules.get(GameRules.PLAYERS_SLEEPING_PERCENTAGE), "Sleep percentage");
+            assertEquals(0, rules.get(GameRules.RESPAWN_RADIUS), "Spawn radius");
+            assertTrue(board.getDisplayObjective(DisplaySlot.LIST).getCriteria() == ObjectiveCriteria.HEALTH, "Health in list");
+            assertTrue(board.getDisplayObjective(DisplaySlot.BELOW_NAME).getCriteria() == ObjectiveCriteria.DEATH_COUNT, "Deaths below name");
+            final Objective diamonds = board.getDisplayObjective(DisplaySlot.SIDEBAR);
+            assertTrue(diamonds.getDisplayName().getString().equals("Diamond Ore Mined"), "Diamond sidebar");
+            for (final Objective objective : List.of(diamonds, board.getObjective("Kills"), board.getObjective("Deaths"))) {
+                assertEquals(0, board.getPlayerScoreInfo(player, objective).value(), "Initial score");
+            }
+            final ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
+            final BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+            for (final Block block : List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.STONE)) {
+                block.playerDestroy(level, player, pos, block.defaultBlockState(), null, pick);
+            }
+            pick.enchant(enchantment(helper, Enchantments.SILK_TOUCH), 1);
+            Blocks.DIAMOND_ORE.playerDestroy(level, player, pos, Blocks.DIAMOND_ORE.defaultBlockState(), null, pick);
+            run(server, source, "setupgamerules brainage");
+            assertEquals(2, board.getPlayerScoreInfo(player, diamonds).value(), "Count both ores without Silk Touch and retain scores");
+        } finally {
+            server.setDifficulty(difficulty, true);
+            board.resetAllPlayerScores(player);
+            for (final Objective objective : List.copyOf(board.getObjectives())) {
+                if (!original.contains(objective)) {
+                    board.removeObjective(objective);
+                }
+            }
+            board.setDisplayObjective(DisplaySlot.BELOW_NAME, below);
+            board.setDisplayObjective(DisplaySlot.LIST, list);
+            board.setDisplayObjective(DisplaySlot.SIDEBAR, sidebar);
+            removePlayer(player);
+        }
+        helper.succeed();
     }
 
     public static void scoreboardTracksHealthDeathsAndPlayerKills(final GameTestHelper helper) {
