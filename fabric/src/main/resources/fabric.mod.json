@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Adds kits, commands and gameplay settings for running a server",
+  "authors": ["brainage04"],
+  "contact": {"homepage": "https://github.com/brainage04/AdminToolkit", "sources": "https://github.com/brainage04/AdminToolkit"},
+  "license": "MIT",
+  "icon": "assets/admintoolkit/icon.png",
+  "environment": "*",
+  "entrypoints": {"main": ["io.github.brainage04.admintoolkit.fabric.AdminToolkitFabric"]},
+  "mixins": ["admintoolkit.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.5", "minecraft": "~${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*", "brainagelib": ">=${brainagelib_version} <4.0.0"}
+}
