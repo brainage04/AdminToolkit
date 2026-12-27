@@ -29,7 +29,6 @@ public final class AdminToolkitGallery implements FabricClientGameTest {
             new GalleryView(-6895.5D, 87.0D, 3000.5D, -16.0F, 7.0F);
 
     private static final int TABLE_DISTANCE = 3;
-    private static final int COMMAND_TICKS = 4;
     private static final int RESULT_TICKS = 6;
 
     /** The mace, whose tooltip opens to the right, where it hides none of the kit. */
@@ -118,7 +117,7 @@ public final class AdminToolkitGallery implements FabricClientGameTest {
     private void type(final String command, final String answer) {
         final ClientGameTestContext context = this.gallery.context();
         ClientGameTestCommands.clearChat(context);
-        ClientGameTestCommands.typeCommand(context, command, COMMAND_TICKS);
+        ClientGameTestCommands.typeCommand(context, command);
         ClientGameTestCommands.awaitChat(context, answer);
         context.waitTicks(RESULT_TICKS);
     }
