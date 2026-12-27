@@ -66,7 +66,6 @@ public final class AdminToolkitShowcase {
     private static final int LOAD_TIMEOUT_TICKS = 2400;
     private static final int ACTION_TIMEOUT_TICKS = 200;
     private static final int RENDER_IDLE_TICKS = 5;
-    private static final int COMMAND_VISIBLE_TICKS = 7;
     private static final int STEP_GAP_TICKS = 8;
     private static final int RESULT_TICKS = 4;
     private static final int LIFT_OFF_TICKS = 14;
@@ -559,8 +558,7 @@ public final class AdminToolkitShowcase {
     private void type(final String command, final String answer) {
         ClientGameTestStages.hold(
                 () -> {
-                    ClientGameTestCommands.typeCommand(
-                            this.context, command, COMMAND_VISIBLE_TICKS);
+                    ClientGameTestCommands.typeCommand(this.context, command);
                     this.context.waitTicks(RESULT_TICKS);
                 });
         final List<String> chat = ClientGameTestCommands.chatLines(this.context);

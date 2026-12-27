@@ -24,13 +24,13 @@ public final class AdminToolkit {
     }
 
     public static void initialize() {
-        LOGGER.info("{} initialising...", MOD_NAME);
+        LOGGER.info("{} initializing...", MOD_NAME);
         final IServerPlatform platform = IServerPlatform.get();
         AdminToolkitConfigManager.initialize(platform.configDirectory());
         platform.onRegisterCommands(
                 (dispatcher, buildContext, selection) ->
                         ModCommands.initialize(dispatcher, buildContext));
         platform.onPlayerJoined(SetupScoreboardCommand::initializeScores);
-        LOGGER.info("{} initialised.", MOD_NAME);
+        LOGGER.info("{} initialized.", MOD_NAME);
     }
 }

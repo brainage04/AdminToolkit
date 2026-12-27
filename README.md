@@ -7,7 +7,7 @@ AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that ad
 - **Settings**: on/off settings for durability, consumption, hunger, enchanting, cooldowns and Night Vision, listed under Config. The defaults leave the game as it is
 - **Free enchanting and free anvils on vanilla clients**: with `free_enchanting` on, unmodified clients can click any enchanting-table option, even with an empty lapis slot, and with `free_anvils` on they can take any anvil result, except one that shows "Too Expensive!" while `too_expensive_limit` is on
 - **Kits**: Unbreakable equipment enchanted as by `/maxenchant`, a starter kit and six PvP kits
-- **Kits ready to use**: armour goes on, and every kit fills the hotbar in one order. What you wore or held there moves to the last inventory slots, or drops at your feet when the inventory is full
+- **Kits ready to use**: armor goes on, and every kit fills the hotbar in one order. What you wore or held there moves to the last inventory slots, or drops at your feet when the inventory is full
 - **Player utility commands**: `/maxenchant`, `/heal`, `/fly`, `/more`, `/nightvision` and the setup commands
 - **Objectives**: Health, Deaths, Kills and Diamond Ore Mined (both ore types, excluding Silk Touch)
 - **Enchantment rankings**: `/maxenchant` and the Netherite, Diamond, Ranged and Elytra kits resolve conflicts by command preferences, then rankings, then enchantment ID. When ID order decides, `/maxenchant` reports its choice and how to override it, e.g. `/maxenchant @s minecraft:silk_touch`
@@ -25,15 +25,15 @@ AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that ad
 Only `/nightvision` is available without game master permission (level 2). The other commands are for operators (level 2 or higher). In single-player, you can use the `config` commands in your own world with cheats off. Command blocks and functions cannot use them, nor `/setupgamerules survival` and `/setupgamerules sandbox`, which change the same settings. `[targets]` defaults to the player running the command.
 
 - `/maxenchant [targets] [preferred...]` - replaces the enchantments on each target's held item with every applicable non-curse enchantment at its maximum level, and up to eight preferred enchantments may follow the targets, winning any conflict in the order given, and explicit preferences can include curses
-- `/kit <netherite|diamond|ranged|elytra> [targets]` - gives unbreakable gear enchanted as by `/maxenchant`, where `netherite` and `diamond` are full armour, sword, spear, mace, pickaxe, axe, shovel and shield, `ranged` is bow, crossbow, trident and 64 arrows, and `elytra` is elytra and 64 flight-duration-3 rockets without explosions
-- `/kit <starter|barebones|bow|classic|instant_crossbow|instant_firework_crossbow|uhc> [targets]` - BrainageKits: gives stone tools, leather armour and food (starter) or a PvP kit, using the loot tables in `admintoolkit:kits/`
+- `/kit <netherite|diamond|ranged|elytra> [targets]` - gives unbreakable gear enchanted as by `/maxenchant`, where `netherite` and `diamond` are full armor, sword, spear, mace, pickaxe, axe, shovel and shield, `ranged` is bow, crossbow, trident and 64 arrows, and `elytra` is elytra and 64 flight-duration-3 rockets without explosions
+- `/kit <starter|barebones|bow|classic|instant_crossbow|instant_firework_crossbow|uhc> [targets]` - BrainageKits: gives stone tools, leather armor and food (starter) or a PvP kit, using the loot tables in `admintoolkit:kits/`
 - Hotbar order of every kit: sword, axe or fishing rod, shovel or bow, pickaxe, food, best food, lava, blocks, water
     - In a kit with both, the fishing rod and the bow keep their slot, and the axe or shovel takes a free one of the first four or goes above
     - Firework rockets take the pickaxe's slot when it is free, then the free ones
     - Bookshelves stay beside the enchanting table
     - Spear, mace, crossbow and trident take the first free slots, the shield goes in the off hand, and arrows stay in the inventory
     - More lava, blocks and water go above their slot
-    - Armour with Curse of Binding stays on, except in creative mode
+    - Armor with Curse of Binding stays on, except in creative mode
 - `/heal [targets]` - restores health, hunger, saturation and air, puts out fire, thaws, and removes harmful effects
 - `/fly [targets] [true|false]` - toggles, or sets, flight for survival and adventure players, and changing game mode resets it, as in vanilla
 - `/more [targets]` - fills each target's held stack to its maximum stack size
@@ -51,7 +51,7 @@ Only `/nightvision` is available without game master permission (level 2). The o
 `config/admintoolkit.json` holds every setting and applies to every world. `/admintoolkit config reload` applies hand edits. On/off settings:
 
 - `allow_night_vision` (default `false`) - lets players use `/nightvision`
-- `durability` (default `true`) - tools, weapons and armour wear out
+- `durability` (default `true`) - tools, weapons and armor wear out
 - `use_up_items` (default `true`) - using an item or firing ammunition takes one from the stack. While it is off, fired arrows cannot be picked up, which prevents duplication
 - `use_up_buckets` (default `true`) - filling a bucket uses up the empty one
 - `instant_consume` (default `false`) - reduces food, drink and other consumable use time to one tick
