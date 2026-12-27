@@ -47,7 +47,7 @@ since 2026-10-02 the same run also writes the shipped 512x512 `icon.png` as
 | `sources/` | The 17 source textures `render.py` reads (official Java 1.21.4 client textures, the two Alpha gear textures, and the supplied skin), each hash-verified against `provenance.json` |
 | `manifest.json` | The round-3 delivery record for all pixel icons, including this one's label and method |
 | `blockers.json` | The pixel session's blocker list (empty for this icon) |
-| `acquire_sources.py` | Re-fetch/verify tool for `provenance.json` (see Notes for its known defect; **not needed**, every source is shipped) |
+| `acquire_sources.py` | Checks source hashes against `provenance.json` and restores missing textures |
 
 Excluded on purpose: other icons' output PNGs from the same script, the NMSR head-render helper
 (`render_service.py`, `service-provenance.json`) which belongs to a different mod's icon, and
@@ -69,16 +69,11 @@ one was verified against its pinned sha256 when this provenance was assembled.
 To re-verify the pins instead:
 
 ```sh
-python3 acquire_sources.py     # see the Note about the duplicate potion.png entry
+python3 acquire_sources.py
 ```
 
 ## Notes
 
-* `acquire_sources.py` has a defect inherited from the round-3 session: `provenance.json` lists
-  `potion.png` twice (once as `item/potion.png`, once as `gui/sprites/container/slot/potion.png`),
-  so on the second entry the already-written file fails the checksum comparison and the script
-  raises after writing 13 of its 17 files. That copy of `potion.png` is not used by this icon;
-  it is shipped here (verified against the `item/potion.png` pin) so `render.py` can run.
 * The supplied skin is the author's own and is included as a plain texture; no third-party head
   renderer and no username lookup was used for this icon. (The NMSR head render belongs to a
   different mod's icon and is deliberately not part of this provenance.)

@@ -78,12 +78,6 @@
     "sha256": "fbc682e09ae677d82fb9bd638eae2fef0e75d3dcb2f556ec9d693fc1ba1321c9"
   },
   {
-    "file": "potion.png",
-    "url": "https://piston-data.mojang.com/v1/objects/a7e5a6024bfd3cd614625aa05629adf760020304/client.jar",
-    "member": "assets/minecraft/textures/gui/sprites/container/slot/potion.png",
-    "sha256": "bbcc06031d8038d1343ea43c07d8f2958c551f6e3a63b7d56e64281d5a3056be"
-  },
-  {
     "file": "gear.png",
     "url": "https://launcher.mojang.com/v1/objects/e5838277b3bb193e58408713f1fc6e005c5f3c0c/client.jar",
     "member": "misc/gear.png",
