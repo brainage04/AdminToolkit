@@ -5,7 +5,7 @@
   "name": "${mod_name}",
   "description": "Adds kits, commands and gameplay settings for running a server",
   "authors": ["brainage04"],
-  "contact": {"homepage": "https://github.com/brainage04/AdminToolkit", "sources": "https://github.com/brainage04/AdminToolkit"},
+  "contact": {"homepage": "https://github.com/brainage04/AdminToolkit", "sources": "https://github.com/brainage04/AdminToolkit", "issues": "https://github.com/brainage04/AdminToolkit/issues"},
   "license": "MIT",
   "icon": "assets/admintoolkit/icon.png",
   "environment": "*",

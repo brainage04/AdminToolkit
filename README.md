@@ -22,7 +22,7 @@ AdminToolkit is a server-side Fabric and NeoForge mod for Minecraft 26.3 that ad
 
 ## Commands
 
-Only `/nightvision` is available without game master permission (level 2). The other commands are for operators (level 2 or higher). In single-player, you can use the `config` commands in your own world with cheats off. Command blocks and functions cannot use them, nor `/setupgamerules survival` and `/setupgamerules sandbox`, which change the same settings. `[targets]` defaults to the player running the command.
+Anyone can use `/admintoolkit help` (or `/admintoolkit`) and `/nightvision`. The help page lists the operator commands you have permission to use. The other commands are for operators (level 2 or higher). In single-player, you can use the `config` commands in your own world with cheats off. Command blocks and functions cannot use them, nor `/setupgamerules survival` and `/setupgamerules sandbox`, which change the same settings. `[targets]` defaults to the player running the command.
 
 - `/maxenchant [targets] [preferred...]` - replaces the enchantments on each target's held item with every applicable non-curse enchantment at its maximum level, and up to eight preferred enchantments may follow the targets, winning any conflict in the order given, and explicit preferences can include curses
 - `/kit <netherite|diamond|ranged|elytra> [targets]` - gives unbreakable gear enchanted as by `/maxenchant`, where `netherite` and `diamond` are full armor, sword, spear, mace, pickaxe, axe, shovel and shield, `ranged` is bow, crossbow, trident and 64 arrows, and `elytra` is elytra and 64 flight-duration-3 rockets without explosions

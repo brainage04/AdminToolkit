@@ -4,6 +4,8 @@ import io.github.brainage04.admintoolkit.command.core.ModCommands;
 import io.github.brainage04.admintoolkit.command.setup.SetupScoreboardCommand;
 import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
 import io.github.brainage04.brainagelib.feedback.ModFeedback;
+import io.github.brainage04.brainagelib.help.ServerModHelpEntry;
+import io.github.brainage04.brainagelib.help.ServerModHelpRegistry;
 import io.github.brainage04.brainagelib.platform.IServerPlatform;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -31,6 +33,13 @@ public final class AdminToolkit {
                 (dispatcher, buildContext, selection) ->
                         ModCommands.initialize(dispatcher, buildContext));
         platform.onPlayerJoined(SetupScoreboardCommand::initializeScores);
+        ServerModHelpRegistry.register(
+                new ServerModHelpEntry(
+                        MOD_ID,
+                        MOD_NAME,
+                        "Adds kits, commands and gameplay settings for running a server.",
+                        "/admintoolkit help",
+                        "/admintoolkit config"));
         LOGGER.info("{} initialized.", MOD_NAME);
     }
 }

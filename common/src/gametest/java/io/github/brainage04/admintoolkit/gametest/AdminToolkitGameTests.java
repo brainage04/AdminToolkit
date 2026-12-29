@@ -1445,6 +1445,8 @@ public final class AdminToolkitGameTests {
             commands.add(preferred);
         }
         commands.add("nightvision");
+        commands.add("admintoolkit");
+        commands.add("admintoolkit help");
         for (final String preset : List.of("survival", "sandbox", "brainage")) {
             commands.add("setupgamerules " + preset);
         }

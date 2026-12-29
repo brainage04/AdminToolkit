@@ -11,6 +11,7 @@ import io.github.brainage04.admintoolkit.command.player.NightVisionCommand;
 import io.github.brainage04.admintoolkit.command.setup.SetupGamerulesCommand;
 import io.github.brainage04.admintoolkit.command.setup.SetupScoreboardCommand;
 import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
+import io.github.brainage04.brainagelib.help.HelpPage;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,5 +32,24 @@ public final class ModCommands {
                 Commands.literal(AdminToolkit.MOD_ID).then(AdminToolkitConfigManager.command()));
         SetupGamerulesCommand.initialize(dispatcher);
         SetupScoreboardCommand.initialize(dispatcher);
+        HelpPage.create(AdminToolkit.FEEDBACK, AdminToolkit.MOD_ID)
+                .command("/nightvision", "toggle Night Vision if the server allows it")
+                .operatorCommand(
+                        "/kit starter [targets]",
+                        "equip a starter kit",
+                        "Use Tab after /kit to choose another kit.")
+                .operatorCommand("/heal [targets]", "restore health and hunger")
+                .operatorCommand("/fly [targets] [true|false]", "toggle or set flight")
+                .operatorCommand("/more [targets]", "fill the held stack")
+                .operatorCommand(
+                        "/maxenchant [targets] [preferred...]",
+                        "enchant the held item",
+                        "List preferred enchantments after the targets to resolve conflicts.")
+                .operatorCommand("/setupscoreboard", "show health, kills and deaths")
+                .operatorCommand("/setupgamerules brainage", "apply the Brainage rules")
+                .operatorCommand(
+                        "/setupgamerules <survival|sandbox>", "apply a gameplay preset")
+                .operatorCommand("/admintoolkit config", "show server settings")
+                .register(dispatcher);
     }
 }
