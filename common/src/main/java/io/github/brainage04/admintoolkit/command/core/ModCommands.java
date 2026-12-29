@@ -47,8 +47,7 @@ public final class ModCommands {
                         "List preferred enchantments after the targets to resolve conflicts.")
                 .operatorCommand("/setupscoreboard", "show health, kills and deaths")
                 .operatorCommand("/setupgamerules brainage", "apply the Brainage rules")
-                .operatorCommand(
-                        "/setupgamerules <survival|sandbox>", "apply a gameplay preset")
+                .operatorCommand("/setupgamerules <survival|sandbox>", "apply a gameplay preset")
                 .operatorCommand("/admintoolkit config", "show server settings")
                 .register(dispatcher);
     }
