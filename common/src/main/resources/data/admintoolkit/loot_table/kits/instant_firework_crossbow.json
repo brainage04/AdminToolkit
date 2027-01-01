@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "admintoolkit:kits/instant_firework_crossbow",
+  "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:quick_charge": 6, "minecraft:multishot": 1}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:crossbow"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_fireworks", "explosions": {"values": [{"shape": "large_ball", "colors": [14687012]},{"shape": "large_ball", "colors": [14687012]},{"shape": "large_ball", "colors": [14687012]},{"shape": "large_ball", "colors": [14687012]},{"shape": "large_ball", "colors": [14687012]},{"shape": "large_ball", "colors": [14687012]},{"shape": "large_ball", "colors": [14687012]}], "mode": "append"}},{"type": "minecraft:set_count", "count": 512}], "name": "minecraft:firework_rocket"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 8, "max": 16}}], "name": "minecraft:golden_apple"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 64}], "name": "minecraft:cooked_beef"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": 4}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_helmet"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": 4}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_chestplate"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": 4}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_leggings"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": 4}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_boots"}]}
+  ]
+}

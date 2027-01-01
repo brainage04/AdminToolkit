@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "package": "io.github.brainage04.admintoolkit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "block.BlockMixin",
+    "entity.AbstractArrowMixin",
+    "entity.FoodDataMixin",
+    "entity.PlayerMixin",
+    "entity.ServerPlayerMixin",
+    "inventory.AnvilMenuMixin",
+    "inventory.EnchantmentMenuMixin",
+    "item.BlocksAttacksMixin",
+    "item.ConsumableMixin",
+    "item.EnchantmentHelperMixin",
+    "item.ItemCooldownsMixin",
+    "item.ItemStackMixin",
+    "item.ItemUtilsMixin",
+    "item.ServerItemCooldownsMixin",
+    "network.ServerCommonPacketListenerImplMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

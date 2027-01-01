@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "admintoolkit:kits/uhc",
+  "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:sharpness": {"type": "minecraft:uniform", "min": 3, "max": 5}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_sword"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:fishing_rod"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:power": {"type": "minecraft:uniform", "min": 3, "max": 5}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:bow"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:efficiency": {"type": "minecraft:uniform", "min": 3, "max": 5}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_pickaxe"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 8, "max": 16}}], "name": "minecraft:golden_apple"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 64}], "name": "minecraft:cooked_beef"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:lava_bucket"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 64}], "name": "minecraft:cobblestone"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:water_bucket"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": {"type": "minecraft:uniform", "min": 2, "max": 4}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_helmet"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": {"type": "minecraft:uniform", "min": 2, "max": 4}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_chestplate"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": {"type": "minecraft:uniform", "min": 2, "max": 4}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_leggings"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:protection": {"type": "minecraft:uniform", "min": 2, "max": 4}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_boots"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:anvil"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:enchanting_table"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 15}], "name": "minecraft:bookshelf"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 64}], "name": "minecraft:oak_log"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_enchantments", "enchantments": {"minecraft:sharpness": {"type": "minecraft:uniform", "min": 3, "max": 5}, "minecraft:efficiency": {"type": "minecraft:uniform", "min": 3, "max": 5}}},{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:diamond_axe"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 32}], "name": "minecraft:arrow"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_components", "components": {"minecraft:unbreakable": {}}}], "name": "minecraft:shield"}]}
+  ]
+}
