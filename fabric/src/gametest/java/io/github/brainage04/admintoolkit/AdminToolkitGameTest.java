@@ -30,6 +30,12 @@ public final class AdminToolkitGameTest {
     }
 
     @GameTest
+    public void preservedLoyaltyTridentIsNotDuplicated(final GameTestHelper helper) {
+        AdminToolkitGameTests.runIsolated(
+                helper, AdminToolkitGameTests::preservedLoyaltyTridentIsNotDuplicated);
+    }
+
+    @GameTest
     public void lootKitsGivePackContents(final GameTestHelper helper) {
         AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::lootKitsGivePackContents);
     }
@@ -55,6 +61,12 @@ public final class AdminToolkitGameTest {
     public void scoreboardTracksHealthDeathsAndPlayerKills(final GameTestHelper helper) {
         AdminToolkitGameTests.runIsolated(
                 helper, AdminToolkitGameTests::scoreboardTracksHealthDeathsAndPlayerKills);
+    }
+
+    @GameTest
+    public void setupScoreboardRejectsConflictingObjective(final GameTestHelper helper) {
+        AdminToolkitGameTests.runIsolated(
+                helper, AdminToolkitGameTests::setupScoreboardRejectsConflictingObjective);
     }
 
     @GameTest
@@ -96,6 +108,11 @@ public final class AdminToolkitGameTest {
     public void playerCommandsAffectTheirTargets(final GameTestHelper helper) {
         AdminToolkitGameTests.runIsolated(
                 helper, AdminToolkitGameTests::playerCommandsAffectTheirTargets);
+    }
+
+    @GameTest
+    public void healLeavesDeadPlayersDead(final GameTestHelper helper) {
+        AdminToolkitGameTests.runIsolated(helper, AdminToolkitGameTests::healLeavesDeadPlayersDead);
     }
 
     @GameTest

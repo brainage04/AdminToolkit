@@ -1,11 +1,16 @@
 package io.github.brainage04.admintoolkit.command.player;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.admintoolkit.command.core.PlayerTargets;
+import io.github.brainage04.brainagelib.feedback.ModFeedback;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -20,13 +25,32 @@ public final class HealCommand {
         dispatcher.register(PlayerTargets.command("heal", HealCommand::execute));
     }
 
+    /// A dead player is skipped: the server ignores the respawn request of a player whose health is
+    /// above zero (`ServerGamePacketListenerImpl.handleClientCommand`), so healing one on the death
+    /// screen would leave them there until they reconnect.
     private static int execute(
-            final CommandSourceStack source, final Collection<ServerPlayer> targets) {
+            final CommandSourceStack source, final Collection<ServerPlayer> targets)
+            throws CommandSyntaxException {
+        final List<ServerPlayer> healed = new ArrayList<>();
+        ModFeedback feedback = AdminToolkit.FEEDBACK;
         for (ServerPlayer player : targets) {
+            if (player.isDeadOrDying()) {
+                feedback.failure(
+                        source,
+                        Component.empty()
+                                .append(player.getDisplayName())
+                                .append(" is dead and cannot be healed"));
+                feedback = feedback.withoutPrefix();
+                continue;
+            }
             heal(player);
+            healed.add(player);
         }
-        PlayerTargets.sendSuccess(source, "Healed", targets);
-        return targets.size();
+        if (healed.isEmpty()) {
+            throw AdminToolkit.FEEDBACK.exception(source, "Only living players can be healed");
+        }
+        PlayerTargets.sendSuccess(feedback, source, Component.literal("Healed"), healed);
+        return healed.size();
     }
 
     private static void heal(final ServerPlayer player) {
