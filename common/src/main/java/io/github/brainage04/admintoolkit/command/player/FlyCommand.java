@@ -1,7 +1,6 @@
 package io.github.brainage04.admintoolkit.command.player;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.admintoolkit.command.core.PlayerTargets;
@@ -10,6 +9,7 @@ import java.util.Collection;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,8 +24,7 @@ public final class FlyCommand {
                         .then(
                                 Commands.argument(PlayerTargets.ARGUMENT, EntityArgument.players())
                                         .then(
-                                                Commands.argument(
-                                                                "enabled", BoolArgumentType.bool())
+                                                Commands.argument("enabled", BooleanArgument.bool())
                                                         .executes(
                                                                 context ->
                                                                         execute(
@@ -35,7 +34,7 @@ public final class FlyCommand {
                                                                                                 context,
                                                                                                 PlayerTargets
                                                                                                         .ARGUMENT),
-                                                                                BoolArgumentType
+                                                                                BooleanArgument
                                                                                         .getBool(
                                                                                                 context,
                                                                                                 "enabled"))))));

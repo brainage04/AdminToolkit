@@ -83,7 +83,7 @@ public final class AdminToolkitConfigManager {
 
     private static int showRankings(final CommandSourceStack source) {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
-                source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+                source.getServer().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         final AnswerRows rows =
                 AnswerRows.create()
                         .heading(

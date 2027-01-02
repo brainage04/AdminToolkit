@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
@@ -91,7 +92,8 @@ public final class KitCommand {
     public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         final LiteralArgumentBuilder<CommandSourceStack> root =
                 Commands.literal("kit")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                        .requires(
+                                Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         for (EnumKit kit : EnumKit.values()) {
             root.then(
                     PlayerTargets.command(
@@ -148,7 +150,7 @@ public final class KitCommand {
             final EnumKit kit)
             throws CommandSyntaxException {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
-                source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+                source.getServer().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         final List<List<Identifier>> rankings =
                 MaxEnchantCommand.loadRankings(source, enchantments);
         for (ServerPlayer player : targets) {

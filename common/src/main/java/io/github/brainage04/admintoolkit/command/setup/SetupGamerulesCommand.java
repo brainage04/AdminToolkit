@@ -2,11 +2,14 @@ package io.github.brainage04.admintoolkit.command.setup;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
 import io.github.brainage04.brainagelib.command.ConfigCommand;
+import io.github.brainage04.brainagelib.platform.IServerPlatform;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -45,12 +48,13 @@ public final class SetupGamerulesCommand {
     public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         final LiteralArgumentBuilder<CommandSourceStack> root =
                 Commands.literal("setupgamerules")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                        .requires(
+                                Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         for (EnumPreset preset : EnumPreset.values()) {
             root.then(
                     Commands.literal(preset.commandName())
                             // These also change the settings file, like /admintoolkit config.
-                            .requires(ConfigCommand::mayChangeSettings)
+                            .requires(IServerPlatform.get().settingsPermission())
                             .executes(context -> execute(context.getSource(), preset)));
         }
         root.then(
@@ -85,7 +89,11 @@ public final class SetupGamerulesCommand {
         rules.set(GameRules.RESPAWN_RADIUS, 0, server);
     }
 
-    private static int execute(final CommandSourceStack source, final EnumPreset preset) {
+    private static int execute(final CommandSourceStack source, final EnumPreset preset)
+            throws CommandSyntaxException {
+        if (!ConfigCommand.mayChangeSettings(source)) {
+            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create();
+        }
         final MinecraftServer server = source.getServer();
         applyCommonRules(server);
         final GameRules rules = server.getGameRules();

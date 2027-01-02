@@ -47,7 +47,7 @@ public final class MaxEnchantCommand {
             final RequiredArgumentBuilder<CommandSourceStack, ?> preference =
                     Commands.argument(
                                     preferenceArgument(count),
-                                    ResourceArgument.resource(buildContext, Registries.ENCHANTMENT))
+                                    ResourceArgument.resource(Registries.ENCHANTMENT))
                             .executes(
                                     context ->
                                             execute(
@@ -90,7 +90,7 @@ public final class MaxEnchantCommand {
             final List<Holder.Reference<Enchantment>> preferred)
             throws CommandSyntaxException {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
-                source.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+                source.getServer().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         final List<List<Identifier>> rankings = loadRankings(source, enchantments);
         ModFeedback feedback = AdminToolkit.FEEDBACK;
         int enchanted = 0;
