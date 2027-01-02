@@ -7,6 +7,7 @@ import io.github.brainage04.admintoolkit.AdminToolkit;
 import io.github.brainage04.brainagelib.feedback.ModFeedback;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -27,7 +28,7 @@ public final class PlayerTargets {
     public static LiteralArgumentBuilder<CommandSourceStack> command(
             final String name, final IAction action) {
         return Commands.literal(name)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(context -> action.run(context.getSource(), self(context)))
                 .then(
                         Commands.argument(ARGUMENT, EntityArgument.players())

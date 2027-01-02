@@ -19,7 +19,7 @@ config="admintoolkit.mixins.json"
 [[dependencies.admintoolkit]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.99,)"
+versionRange="[26.4.0.0-beta,)"
 ordering="NONE"
 side="BOTH"
 
@@ -33,6 +33,6 @@ side="BOTH"
 [[dependencies.admintoolkit]]
 modId="brainagelib"
 type="required"
-versionRange="[${brainagelib_version},4.0.0)"
+versionRange="[${brainagelib_version},2.0.0)"
 ordering="AFTER"
 side="SERVER"

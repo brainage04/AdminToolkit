@@ -1,6 +1,7 @@
 package io.github.brainage04.admintoolkit.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import io.github.brainage04.admintoolkit.config.AdminToolkitConfig;
 import io.github.brainage04.admintoolkit.config.AdminToolkitConfigManager;
@@ -9,6 +10,7 @@ import io.github.brainage04.admintoolkit.enchantment.MaxEnchantment;
 import io.github.brainage04.admintoolkit.util.IShownAbilities;
 import io.github.brainage04.brainagelib.gametest.CommandAnswers;
 import io.github.brainage04.brainagelib.gametest.GameTestPlayer;
+import io.github.brainage04.brainagelib.mixin.CommandBoxAccessMixin;
 import io.github.brainage04.brainagelib.platform.IServerPlatform;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,6 +27,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -435,16 +438,12 @@ public final class AdminToolkitGameTests {
         final ServerPlayer other = survivalPlayer(helper);
         final CommandSourceStack operator =
                 player.createCommandSourceStack().withPermission(PermissionSet.ALL_PERMISSIONS);
+        @SuppressWarnings("unchecked")
         final Set<String> kits =
-                server
-                        .getCommands()
-                        .getDispatcher()
-                        .getRoot()
-                        .getChild("kit")
-                        .getChildren()
-                        .stream()
-                        .map(CommandNode::getName)
-                        .collect(Collectors.toSet());
+                ((CommandBoxAccessMixin<ParseContext>) server.getCommands().parseBox())
+                        .brainagelib$dispatcher().getRoot().getChild("kit").getChildren().stream()
+                                .map(CommandNode::getName)
+                                .collect(Collectors.toSet());
         assertTrue(kits.equals(KIT_NAMES.keySet()), "Expected a name for each kit of " + kits);
         final List<Map.Entry<String, String>> answers = new ArrayList<>();
         KIT_NAMES.forEach(
@@ -1404,13 +1403,13 @@ public final class AdminToolkitGameTests {
             assertTrue(
                     !player.getAbilities().pack().mayFly(),
                     "Expected a game-mode change to reset flight");
-            final var denied =
-                    server.getCommands()
-                            .getDispatcher()
-                            .parse("more", source.withPermission(PermissionSet.NO_PERMISSIONS));
-            assertTrue(
-                    denied.getReader().canRead() && denied.getContext().getCommand() == null,
-                    "Expected no command available without game-master permission");
+            boolean denied = false;
+            try {
+                CommandAnswers.execute(source.withPermission(PermissionSet.NO_PERMISSIONS), "more");
+            } catch (CommandSyntaxException expected) {
+                denied = true;
+            }
+            assertTrue(denied, "Expected no command available without game-master permission");
         } finally {
             resetRules(helper);
             removePlayer(player);
@@ -1507,15 +1506,16 @@ public final class AdminToolkitGameTests {
             assertFails(operator, "fly");
             player.setGameMode(GameType.SURVIVAL);
             expectAnswer(player, operator, "heal", "Healed " + player.getScoreboardName());
+            boolean presetDenied = false;
+            try {
+                CommandAnswers.execute(
+                        FunctionCommand.modifySenderForExecution(operator),
+                        "setupgamerules sandbox");
+            } catch (CommandSyntaxException expected) {
+                presetDenied = true;
+            }
             assertTrue(
-                    server.getCommands()
-                            .getDispatcher()
-                            .parse(
-                                    "setupgamerules sandbox",
-                                    FunctionCommand.modifySenderForExecution(operator))
-                            .getReader()
-                            .canRead(),
-                    "Expected a function not to change the settings with a preset");
+                    presetDenied, "Expected a function not to change the settings with a preset");
 
             writeConfig(path, "{\"enchantment_rankings\":[[\"smite\",\"minecraft:sharpness\"]]}");
             run(server, operator, reload);
