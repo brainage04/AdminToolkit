@@ -358,6 +358,60 @@ public final class AdminToolkitGameTests {
         return tridents.getFirst();
     }
 
+    /// A returning Loyalty trident is handed back by `ThrownTrident.tryPickup` even when its pickup
+    /// is DISALLOWED. With `use_up_items` off the throw keeps the trident in hand, so the returned
+    /// one must vanish instead of becoming a second trident.
+    public static void preservedLoyaltyTridentIsNotDuplicated(final GameTestHelper helper) {
+        final ServerPlayer player = survivalPlayer(helper);
+        try {
+            player.getInventory().clearContent();
+            final ItemStack trident = new ItemStack(Items.TRIDENT);
+            trident.enchant(enchantment(helper, Enchantments.LOYALTY), 3);
+            player.setItemSlot(EquipmentSlot.MAINHAND, trident);
+            AdminToolkitConfigManager.config().set(EnumToggle.USE_UP_ITEMS, false);
+            final ItemStack held = player.getMainHandItem();
+            assertTrue(
+                    held.getItem()
+                            .releaseUsing(
+                                    held,
+                                    helper.getLevel(),
+                                    player,
+                                    held.getUseDuration(player) - 20),
+                    "Expected a fully charged trident to be thrown");
+            final List<ThrownTrident> tridents =
+                    helper.getLevel()
+                            .getEntitiesOfClass(
+                                    ThrownTrident.class,
+                                    player.getBoundingBox().inflate(4),
+                                    entity -> entity.getOwner() == player && !entity.isRemoved());
+            assertEquals(1, tridents.size(), "Expected one thrown trident");
+            assertEquals(
+                    1,
+                    player.getInventory().countItem(Items.TRIDENT),
+                    "Expected the throw not to consume the trident");
+            final ThrownTrident returning = tridents.getFirst();
+            returning.setNoPhysics(true);
+            returning.playerTouch(player);
+            assertTrue(
+                    returning.isRemoved(),
+                    "Expected the returning trident to vanish on reaching its owner");
+            assertEquals(
+                    1,
+                    player.getInventory().countItem(Items.TRIDENT),
+                    "Expected no second trident from the return");
+        } finally {
+            helper.getLevel()
+                    .getEntitiesOfClass(
+                            AbstractArrow.class,
+                            player.getBoundingBox().inflate(4),
+                            arrow -> arrow.getOwner() == player)
+                    .forEach(AbstractArrow::discard);
+            resetRules(helper);
+            removePlayer(player);
+        }
+        helper.succeed();
+    }
+
     public static void lootKitsGivePackContents(final GameTestHelper helper) {
         final MinecraftServer server = helper.getLevel().getServer();
         final ServerPlayer player = survivalPlayer(helper);
@@ -714,6 +768,58 @@ public final class AdminToolkitGameTests {
             scoreboard.setDisplayObjective(DisplaySlot.SIDEBAR, sidebar);
             removePlayer(killer);
             removePlayer(victim);
+        }
+        helper.succeed();
+    }
+
+    /// A server's own objective of another kind stops `/setupscoreboard` instead of being displayed
+    /// with the wrong criterion.
+    public static void setupScoreboardRejectsConflictingObjective(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerScoreboard board = server.getScoreboard();
+        final List<Objective> original = List.copyOf(board.getObjectives());
+        final Objective belowName = board.getDisplayObjective(DisplaySlot.BELOW_NAME);
+        final Objective list = board.getDisplayObjective(DisplaySlot.LIST);
+        final Objective sidebar = board.getDisplayObjective(DisplaySlot.SIDEBAR);
+        final ServerPlayer player = survivalPlayer(helper);
+        final CommandSourceStack operator =
+                player.createCommandSourceStack().withPermission(PermissionSet.ALL_PERMISSIONS);
+        final Objective conflicting =
+                board.addObjective(
+                        "Deaths",
+                        ObjectiveCriteria.DUMMY,
+                        Component.literal("Deaths"),
+                        ObjectiveCriteria.RenderType.INTEGER,
+                        false,
+                        null);
+        try {
+            expectAnswer(
+                    player,
+                    operator,
+                    "setupscoreboard",
+                    "Scoreboard objective [Deaths] has a different criterion.");
+            final List<Objective> after = List.copyOf(board.getObjectives());
+            assertTrue(
+                    after.size() == original.size() + 1
+                            && after.containsAll(original)
+                            && after.contains(conflicting),
+                    "Expected a conflicting objective to stop the scoreboard setup");
+            assertTrue(
+                    board.getDisplayObjective(DisplaySlot.BELOW_NAME) == belowName
+                            && board.getDisplayObjective(DisplaySlot.LIST) == list
+                            && board.getDisplayObjective(DisplaySlot.SIDEBAR) == sidebar,
+                    "Expected a conflicting objective not to change the displayed objectives");
+        } finally {
+            board.resetAllPlayerScores(player);
+            for (final Objective objective : List.copyOf(board.getObjectives())) {
+                if (!original.contains(objective)) {
+                    board.removeObjective(objective);
+                }
+            }
+            board.setDisplayObjective(DisplaySlot.BELOW_NAME, belowName);
+            board.setDisplayObjective(DisplaySlot.LIST, list);
+            board.setDisplayObjective(DisplaySlot.SIDEBAR, sidebar);
+            removePlayer(player);
         }
         helper.succeed();
     }
@@ -1351,6 +1457,33 @@ public final class AdminToolkitGameTests {
         } finally {
             resetRules(helper);
             removePlayer(player);
+        }
+        helper.succeed();
+    }
+
+    /// A dead player on the death screen must stay dead: the server ignores a respawn request from
+    /// a player whose health is above zero (`ServerGamePacketListenerImpl.handleClientCommand`), so
+    /// a healed corpse could never leave the death screen.
+    public static void healLeavesDeadPlayersDead(final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final ServerPlayer dead = survivalPlayer(helper);
+        final CommandSourceStack operator =
+                server.createCommandSourceStack().withPermission(PermissionSet.ALL_PERMISSIONS);
+        try {
+            dead.setHealth(0.0F);
+            assertFails(operator, "heal " + dead.getScoreboardName());
+            assertTrue(
+                    dead.getHealth() == 0.0F,
+                    "Expected /heal <name> to leave a dead player dead, found health "
+                            + dead.getHealth());
+            assertFails(operator, "heal @a[name=" + dead.getScoreboardName() + "]");
+            assertTrue(
+                    dead.getHealth() == 0.0F,
+                    "Expected /heal @a to leave a dead player dead, found health "
+                            + dead.getHealth());
+        } finally {
+            dead.setHealth(dead.getMaxHealth());
+            removePlayer(dead);
         }
         helper.succeed();
     }

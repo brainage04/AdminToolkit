@@ -33,6 +33,11 @@ public final class SetupScoreboardCommand {
 
     public static int execute(final CommandSourceStack source) {
         final ServerScoreboard scoreboard = source.getServer().getScoreboard();
+        if (conflicts(scoreboard, "Health", ObjectiveCriteria.HEALTH, source)
+                || conflicts(scoreboard, "Deaths", ObjectiveCriteria.DEATH_COUNT, source)
+                || conflicts(scoreboard, "Kills", ObjectiveCriteria.KILL_COUNT_PLAYERS, source)) {
+            return 0;
+        }
         setupObjective(scoreboard, "Health", ObjectiveCriteria.HEALTH, DisplaySlot.BELOW_NAME);
         setupObjective(scoreboard, "Deaths", ObjectiveCriteria.DEATH_COUNT, DisplaySlot.LIST);
         setupObjective(

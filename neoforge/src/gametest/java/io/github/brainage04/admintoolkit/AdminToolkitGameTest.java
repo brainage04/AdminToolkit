@@ -28,6 +28,9 @@ public final class AdminToolkitGameTest {
                             "preserved_ammunition_cannot_be_picked_up",
                             AdminToolkitGameTests::preservedAmmunitionCannotBePickedUp),
                     Map.entry(
+                            "preserved_loyalty_trident_is_not_duplicated",
+                            AdminToolkitGameTests::preservedLoyaltyTridentIsNotDuplicated),
+                    Map.entry(
                             "loot_kits_give_pack_contents",
                             AdminToolkitGameTests::lootKitsGivePackContents),
                     Map.entry(
@@ -39,6 +42,9 @@ public final class AdminToolkitGameTest {
                     Map.entry(
                             "scoreboard_tracks_health_deaths_and_player_kills",
                             AdminToolkitGameTests::scoreboardTracksHealthDeathsAndPlayerKills),
+                    Map.entry(
+                            "setup_scoreboard_rejects_conflicting_objective",
+                            AdminToolkitGameTests::setupScoreboardRejectsConflictingObjective),
                     Map.entry(
                             "max_enchant_resolves_conflicts_by_preference",
                             AdminToolkitGameTests::maxEnchantResolvesConflictsByPreference),
@@ -63,6 +69,9 @@ public final class AdminToolkitGameTest {
                     Map.entry(
                             "player_commands_affect_their_targets",
                             AdminToolkitGameTests::playerCommandsAffectTheirTargets),
+                    Map.entry(
+                            "heal_leaves_dead_players_dead",
+                            AdminToolkitGameTests::healLeavesDeadPlayersDead),
                     Map.entry(
                             "flight_and_enchanting_abilities_follow_menu_and_game_mode",
                             AdminToolkitGameTests
