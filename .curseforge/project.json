@@ -1,0 +1,104 @@
+{
+  "gallery": [
+    {
+      "path": "gallery/01-netherite-kit.webp",
+      "title": "Kits",
+      "description": "/kit puts the armour on and fills the hotbar in one order"
+    },
+    {
+      "path": "gallery/02-free-enchanting.webp",
+      "title": "Free enchanting",
+      "description": "With free_enchanting on, the table needs no lapis and no levels"
+    },
+    {
+      "path": "gallery/03-settings-in-chat.webp",
+      "title": "Settings",
+      "description": "/admintoolkit config lists every setting in chat"
+    },
+    {
+      "path": "gallery/04-kit-diamond.webp",
+      "title": "/kit diamond",
+      "description": "Diamond armor goes on, the shield goes in the off hand, and the old equipment moves to the back of the inventory."
+    },
+    {
+      "path": "gallery/05-ranged-kit.webp",
+      "title": "/kit ranged",
+      "description": "Bow, crossbow, trident and a stack of arrows."
+    },
+    {
+      "path": "gallery/06-elytra-kit.webp",
+      "title": "/kit elytra",
+      "description": "Wings and flight-duration-three rockets."
+    },
+    {
+      "path": "gallery/07-command-help.webp",
+      "title": "/admintoolkit help",
+      "description": "Command list as seen by an operator."
+    },
+    {
+      "path": "gallery/08-enchantment-rankings.webp",
+      "title": "Enchantment rankings",
+      "description": "The server’s preferred enchantments, in order."
+    },
+    {
+      "path": "gallery/09-maxenchant.webp",
+      "title": "/maxenchant",
+      "description": "A diamond pickaxe takes Fortune by default."
+    },
+    {
+      "path": "gallery/10-free-anvil.webp",
+      "title": "Free anvils",
+      "description": "After the repair: the repaired sword is in the hotbar and all four ingots remain."
+    },
+    {
+      "path": "gallery/11-too-expensive-off.webp",
+      "title": "Too Expensive Limit off",
+      "description": "The same repair is capped at 39 levels."
+    },
+    {
+      "path": "gallery/12-more.webp",
+      "title": "/more",
+      "description": "The held stack is full."
+    },
+    {
+      "path": "gallery/13-heal.webp",
+      "title": "/heal",
+      "description": "Fire extinguished, hearts and hunger restored."
+    },
+    {
+      "path": "gallery/14-fly.webp",
+      "title": "/fly",
+      "description": "Double-tapping jump and holding it lifts the player above the clearing."
+    },
+    {
+      "path": "gallery/15-night-vision.webp",
+      "title": "/nightvision",
+      "description": "Same location and time, after allowing and toggling Night Vision."
+    },
+    {
+      "path": "gallery/16-use-up-items-off.webp",
+      "title": "Use Up Items off",
+      "description": "Same shot with the setting disabled. The stack stays at eight."
+    },
+    {
+      "path": "gallery/17-item-cooldowns-off.webp",
+      "title": "Item Cooldowns off",
+      "description": "The same clicks launch three charges, leaving five."
+    },
+    {
+      "path": "gallery/18-instant-consumption.webp",
+      "title": "Instant Consumption on",
+      "description": "At the same point the steak is gone and hunger has been restored."
+    },
+    {
+      "path": "gallery/19-hunger-off.webp",
+      "title": "Hunger off",
+      "description": "The hunger bar refills without eating."
+    },
+    {
+      "path": "gallery/20-scoreboard.webp",
+      "title": "/setupscoreboard",
+      "description": "The player list and sidebar change to Deaths and Kills, with Health assigned below names."
+    }
+  ]
+}
